@@ -1,0 +1,31 @@
+---
+import type { ProjectCard } from '../data/site';
+
+interface Props {
+  card: ProjectCard;
+}
+
+const { card } = Astro.props;
+const headingId = `card-${card.id}`;
+---
+
+<article class:list={['card', { 'card--placeholder': card.placeholder }]} aria-labelledby={headingId}>
+  <div class="card__media">
+    {card.image ? (
+      <img src={card.image.src} alt={card.image.alt} loading="lazy" decoding="async" />
+    ) : (
+      <span class="card__media-empty" aria-hidden="true">Image</span>
+    )}
+  </div>
+  <div class="card__body">
+    {card.placeholder && <p class="card__badge">Placeholder</p>}
+    <h3 class="card__title" id={headingId}>
+      {card.href ? <a href={card.href}>{card.title}</a> : card.title}
+    </h3>
+    <p class="card__line">{card.oneLine}</p>
+    <p class="card__metric">{card.metric}</p>
+    <ul class="card__tags" aria-label="Tags">
+      {card.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+  </div>
+</article>

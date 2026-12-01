@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import ProjectCardView from '../components/ProjectCard.astro';
+import { cardsFor, getView, person } from '../data/site';
+
+// Default View only. Views (`?for=`) come in a later ticket (ADR 0001).
+const view = getView();
+const { main, other } = cardsFor(view);
+const initials = person.name
+  .split(' ')
+  .map((w) => w[0])
+  .join('');
+const year = new Date().getFullYear();
+---
+
+<Base>
+  <header class="site-header wrap">
+    <a class="wordmark" href="/">{person.name}</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="headline">
+      <p class="eyebrow">{person.name} · {person.location}</p>
+      <h1 id="headline">{view.headline}</h1>
+    </section>
+
+    <section class="about" aria-labelledby="about-heading">
+      <h2 class="section-label" id="about-heading">About</h2>
+      <div class="about__grid">
+        {/* HEADSHOT SLOT (decision 11): set person.headshot in src/data/site.ts. */}
+        <div class="headshot" data-slot="headshot">
+          {person.headshot ? (
+            <img src={person.headshot.src} alt={person.headshot.alt} width="160" height="160" />
+          ) : (
+            <span class="headshot__initials" aria-hidden="true">{initials}</span>
+          )}
+        </div>
+        <div class="about__text">
+          {view.about.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-heading">
+      <h2 class="section-label" id="work-heading">Selected work</h2>
+      <ul class="cards">
+        {main.map((card) => <li><ProjectCardView card={card} /></li>)}
+      </ul>
+    </section>
+
+    {other.length > 0 && (
+      <section class="other-work" aria-labelledby="other-heading">
+        <h2 class="section-label" id="other-heading">Other work</h2>
+        <ul class="cards cards--compact">
+          {other.map((card) => <li><ProjectCardView card={card} /></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="contact" id="contact" aria-labelledby="contact-heading">
+      <h2 class="section-label" id="contact-heading">Contact</h2>
+      <Contact />
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>© {year} {person.name}</p>
+  </footer>
+</Base>

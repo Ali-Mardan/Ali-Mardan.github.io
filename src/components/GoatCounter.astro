@@ -1,0 +1,18 @@
+---
+import { GOATCOUNTER_CODE } from '../config';
+
+// Emitted only once the GoatCounter code is set in src/config.ts.
+const code = GOATCOUNTER_CODE.trim();
+if (code && !/^[a-z0-9-]+$/.test(code)) {
+  throw new Error(`GOATCOUNTER_CODE "${code}" is not a valid GoatCounter code`);
+}
+---
+
+{code && (
+  <script
+    is:inline
+    data-goatcounter={`https://${code}.goatcounter.com/count`}
+    async
+    src="//gc.zgo.at/count.js"
+  ></script>
+)}

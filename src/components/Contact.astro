@@ -1,0 +1,30 @@
+---
+import { contactLinks, emailParts } from '../data/site';
+
+// No-JS fallback, e.g. "name [at] gmail [dot] com". The inline script below
+// swaps it for a real mailto link assembled from the parts at runtime.
+const fallback = `${emailParts.user.join('.')} [at] ${emailParts.domain.join(' [dot] ')}`;
+---
+
+<ul class="contact-links">
+  <li>
+    <span
+      class="contact-email"
+      data-u={emailParts.user.join(' ')}
+      data-d={emailParts.domain.join(' ')}
+    >{fallback}</span>
+  </li>
+  {contactLinks.map((link) => (
+    <li><a href={link.href} rel="me noopener" target="_blank">{link.label}</a></li>
+  ))}
+</ul>
+
+<script is:inline>
+  document.querySelectorAll('.contact-email').forEach(function (el) {
+    var address = el.dataset.u.split(' ').join('.') + '@' + el.dataset.d.split(' ').join('.');
+    var a = document.createElement('a');
+    a.href = 'mai' + 'lto:' + address;
+    a.textContent = 'Email';
+    el.replaceWith(a);
+  });
+</script>
