@@ -2,75 +2,150 @@
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import ProjectCardView from '../components/ProjectCard.astro';
-import { cardsFor, getView, person } from '../data/site';
+import {
+  cardsFor,
+  experience,
+  getView,
+  organisations,
+  person,
+  sections,
+  stats,
+} from '../data/site';
 
 // Default View only. Views (`?for=`) come in a later ticket (ADR 0001).
 const view = getView();
 const { main, other } = cardsFor(view);
-const initials = person.name
-  .split(' ')
-  .map((w) => w[0])
-  .join('');
 const year = new Date().getFullYear();
 ---
 
 <Base>
   <header class="site-header wrap">
     <a class="wordmark" href="/">{person.name}</a>
-    <nav aria-label="Primary">
+    <nav class="site-nav" aria-label="Primary">
       <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
         <li><a href="#work">Work</a></li>
-        <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <a class="pill-outline" href="#contact">Contact</a>
   </header>
 
-  <main id="main" class="wrap">
-    <section class="intro" aria-labelledby="headline">
-      <p class="eyebrow">{person.name} · {person.location}</p>
-      <h1 id="headline">{view.headline}</h1>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <h1 class="hero__title" id="headline">
+        <span>{view.heroLines[0]}</span>
+        <span>{view.heroLines[1]}</span>
+      </h1>
+      {/* HEADSHOT SLOT (decision 11): set person.headshot in src/data/site.ts. */}
+      <div class="hero__photo" data-slot="headshot">
+        {person.headshot ? (
+          <img src={person.headshot.src} alt={person.headshot.alt} width="480" height="560" />
+        ) : (
+          <span class="hero__photo-label" aria-hidden="true">Photo</span>
+        )}
+      </div>
+      <p class="hero__intro">Hi, I'm {person.name}. {view.headline}</p>
     </section>
 
-    <section class="about" aria-labelledby="about-heading">
-      <h2 class="section-label" id="about-heading">About</h2>
-      <div class="about__grid">
-        {/* HEADSHOT SLOT (decision 11): set person.headshot in src/data/site.ts. */}
-        <div class="headshot" data-slot="headshot">
-          {person.headshot ? (
-            <img src={person.headshot.src} alt={person.headshot.alt} width="160" height="160" />
-          ) : (
-            <span class="headshot__initials" aria-hidden="true">{initials}</span>
-          )}
-        </div>
+    <div class="marquee">
+      <div class="marquee__track">
+        {[0, 1].map((copy) => (
+          <ul
+            class="marquee__group"
+            aria-label={copy === 0 ? 'Organisations' : undefined}
+            aria-hidden={copy === 1 ? 'true' : undefined}
+          >
+            {[...organisations, ...organisations].map((org, i) => (
+              <li
+                class:list={['org-pill', { 'org-pill--rep': i >= organisations.length }]}
+                aria-hidden={i >= organisations.length ? 'true' : undefined}
+              >{org}</li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+
+    <section class="section wrap" id="about" aria-labelledby="about-heading">
+      <p class="pill-label">{sections.about.label}</p>
+      <div class="section__head">
+        <h2 id="about-heading">{sections.about.title}</h2>
+        <p class="section__blurb">{sections.about.blurb}</p>
+      </div>
+      <div class="about">
         <div class="about__text">
           {view.about.map((p) => <p>{p}</p>)}
         </div>
+        <dl class="stats">
+          {stats.map((s) => (
+            <div class="stat">
+              <dt class="stat__value">{s.value}</dt>
+              <dd class="stat__caption">{s.caption}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
 
-    <section class="work" id="work" aria-labelledby="work-heading">
-      <h2 class="section-label" id="work-heading">Selected work</h2>
+    <section class="section section--tint" id="experience" aria-labelledby="experience-heading">
+      <div class="wrap">
+        <p class="pill-label">{sections.experience.label}</p>
+        <div class="section__head">
+          <h2 id="experience-heading">{sections.experience.title}</h2>
+          <p class="section__blurb">{sections.experience.blurb}</p>
+        </div>
+      </div>
+      <ol class="xp">
+        {experience.map((e) => (
+          <li class="xp__row">
+            <div class="wrap xp__inner">
+              <div class="xp__text">
+                <h3 class="xp__role">{e.role} <span class="xp__at">at</span> {e.org}</h3>
+                <p class="xp__line">{e.line}</p>
+              </div>
+              <p class="xp__when">
+                <span class="xp__years" aria-hidden="true">{e.years}</span>
+                <span class="xp__dates">{e.dates}</span>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="section wrap" id="work" aria-labelledby="work-heading">
+      <p class="pill-label">{sections.work.label}</p>
+      <div class="section__head">
+        <h2 id="work-heading">{sections.work.title}</h2>
+        <p class="section__blurb">{sections.work.blurb}</p>
+      </div>
       <ul class="cards">
         {main.map((card) => <li><ProjectCardView card={card} /></li>)}
       </ul>
     </section>
 
     {other.length > 0 && (
-      <section class="other-work" aria-labelledby="other-heading">
-        <h2 class="section-label" id="other-heading">Other work</h2>
+      <section class="section wrap" aria-labelledby="other-heading">
+        <p class="pill-label">Other work</p>
+        <h2 class="section__title-solo" id="other-heading">Other work</h2>
         <ul class="cards cards--compact">
           {other.map((card) => <li><ProjectCardView card={card} /></li>)}
         </ul>
       </section>
     )}
-
-    <section class="contact" id="contact" aria-labelledby="contact-heading">
-      <h2 class="section-label" id="contact-heading">Contact</h2>
-      <Contact />
-    </section>
   </main>
 
-  <footer class="site-footer wrap">
-    <p>© {year} {person.name}</p>
+  <footer class="site-footer" id="contact" aria-labelledby="contact-heading">
+    <div class="wrap">
+      <div class="footer__top">
+        <h2 class="footer__title" id="contact-heading">Let's connect</h2>
+        <Contact />
+      </div>
+      <div class="footer__bottom">
+        <p>{person.name} · {person.location}</p>
+        <p>© {year} {person.name}</p>
+      </div>
+    </div>
   </footer>
 </Base>

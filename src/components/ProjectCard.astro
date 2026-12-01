@@ -11,21 +11,26 @@ const headingId = `card-${card.id}`;
 
 <article class:list={['card', { 'card--placeholder': card.placeholder }]} aria-labelledby={headingId}>
   <div class="card__media">
-    {card.image ? (
+    {card.image && (
       <img src={card.image.src} alt={card.image.alt} loading="lazy" decoding="async" />
-    ) : (
-      <span class="card__media-empty" aria-hidden="true">Image</span>
     )}
   </div>
+  <p class="card__metric">{card.metric}</p>
   <div class="card__body">
-    {card.placeholder && <p class="card__badge">Placeholder</p>}
-    <h3 class="card__title" id={headingId}>
-      {card.href ? <a href={card.href}>{card.title}</a> : card.title}
-    </h3>
-    <p class="card__line">{card.oneLine}</p>
-    <p class="card__metric">{card.metric}</p>
     <ul class="card__tags" aria-label="Tags">
       {card.tags.map((tag) => <li>{tag}</li>)}
+      {card.placeholder && <li class="card__tag--soon">Case study coming soon</li>}
     </ul>
+    <div class="card__foot">
+      <div>
+        <h3 class="card__title" id={headingId}>
+          {card.href ? <a href={card.href}>{card.title}</a> : card.title}
+        </h3>
+        <p class="card__line">{card.oneLine}</p>
+      </div>
+      <span class="card__arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </span>
+    </div>
   </div>
 </article>
