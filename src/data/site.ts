@@ -101,7 +101,7 @@ export const views: { default: View } & Partial<Record<Exclude<ViewKey, 'default
 
 /** The View for a `?for=` value; anything unknown gets the Default View. */
 export function getView(key?: string | null): View {
-  if (key && key !== 'default' && key in views) {
+  if (key && key !== 'default' && Object.hasOwn(views, key)) {
     return views[key as Exclude<ViewKey, 'default'>] ?? views.default;
   }
   return views.default;
