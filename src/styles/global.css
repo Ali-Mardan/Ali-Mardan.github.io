@@ -1,26 +1,27 @@
 /*
- * Warm paper, warm ink, one muted cobalt accent.
- * Space Grotesk for headings, Inter for body, JetBrains Mono for small labels,
- * Caveat for the handwritten notes. Hand-drawn marks are inline SVG in the
- * accent colour (components/Scribble.astro). Light only.
+ * Cool neutral monochrome: white with a faint graph-paper grid, near-black ink,
+ * zinc greys, and no colour accent (the 'accent' variables are ink and greys).
+ * Colour appears only in the logos, on hover. Space Grotesk for headings, Inter
+ * for body, JetBrains Mono for small labels, Caveat for the handwritten notes,
+ * which are inline SVG in ink (components/Scribble.astro). Light only.
  */
 
 :root {
-  --paper: #f6f1e7;
-  --paper-2: #efe7d8;
-  --card: #fffdf8;
-  --line: #ddd3c1;
-  --line-strong: #c7bba6;
-  --ink: #1c1a17;
-  --ink-2: #2b2823;
-  --muted: #5e574d;
-  --accent: #2f4fd8;
-  --accent-ink: #2440b8;
-  --accent-tint: #e3e7f7;
-  --accent-soft: #c9d1f3;
-  --on-ink: #f6f1e7;
-  --on-ink-muted: #b5ac9e;
-  --accent-on-ink: #8fa3ff;
+  --paper: #fafafa;
+  --paper-2: #f2f2f3;
+  --card: #ffffff;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --ink: #0b0b0c;
+  --ink-2: #18181b;
+  --muted: #52525b;
+  --accent: #0b0b0c;
+  --accent-ink: #18181b;
+  --accent-tint: #f1f1f2;
+  --accent-soft: #d4d4d8;
+  --on-ink: #fafafa;
+  --on-ink-muted: #a1a1aa;
+  --accent-on-ink: #ffffff;
 
   --font-head: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, 'Segoe UI',
     Roboto, Arial, sans-serif;
@@ -34,8 +35,12 @@
   --space: clamp(4.5rem, 3rem + 5vw, 8rem);
   --radius: 1.125rem;
 
-  /* A very light paper grain. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A faint graph-paper grid. */
+  --grid: linear-gradient(#ececee 1px, transparent 1px),
+    linear-gradient(90deg, #ececee 1px, transparent 1px);
+  --grid-size: 40px 40px;
+  --grid-dark: linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
 
   color-scheme: light;
 }
@@ -55,7 +60,8 @@ html {
 body {
   margin: 0;
   background-color: var(--paper);
-  background-image: var(--grain);
+  background-image: var(--grid);
+  background-size: var(--grid-size);
   color: var(--ink);
   font-family: var(--font);
   font-size: 1rem;
@@ -239,8 +245,8 @@ a {
   background: #fff;
   border-radius: 4px;
   box-shadow:
-    0 1px 2px rgb(60 45 20 / 0.12),
-    0 10px 24px -8px rgb(60 45 20 / 0.28);
+    0 1px 2px rgb(10 10 12 / 0.12),
+    0 10px 24px -8px rgb(10 10 12 / 0.28);
 }
 
 .polaroid__img {
@@ -276,7 +282,7 @@ a {
   height: 100%;
   color: var(--accent-ink);
   background-color: var(--accent-tint);
-  background-image: radial-gradient(rgb(47 79 216 / 0.22) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(10 10 12 / 0.16) 1px, transparent 1.2px);
   background-size: 14px 14px;
 }
 
@@ -547,7 +553,7 @@ a {
 
 .section--tint {
   background-color: var(--paper-2);
-  background-image: var(--grain);
+  background-image: none;
 }
 
 .pill-label {
@@ -793,7 +799,7 @@ a {
 }
 
 .xp__row:hover {
-  background: rgb(255 253 248 / 0.6);
+  background: rgb(255 255 255 / 0.6);
 }
 
 .xp__inner {
@@ -893,7 +899,7 @@ a {
 .card:hover {
   border-color: var(--accent-soft);
   transform: translateY(-3px);
-  box-shadow: 0 14px 30px -18px rgb(60 45 20 / 0.35);
+  box-shadow: 0 14px 30px -18px rgb(10 10 12 / 0.35);
 }
 
 .card__media {
@@ -925,8 +931,8 @@ a {
   color: var(--accent-ink);
   background-color: var(--accent-tint);
   background-image:
-    linear-gradient(rgb(47 79 216 / 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(47 79 216 / 0.08) 1px, transparent 1px);
+    linear-gradient(rgb(10 10 12 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(10 10 12 / 0.06) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -1071,7 +1077,8 @@ a {
 .site-footer {
   padding-block: clamp(4rem, 3rem + 4vw, 6.5rem) 2.5rem;
   background-color: var(--ink);
-  background-image: var(--grain);
+  background-image: var(--grid-dark);
+  background-size: var(--grid-size);
   color: var(--on-ink);
 }
 
@@ -1082,7 +1089,7 @@ a {
   justify-content: space-between;
   gap: 2.5rem 3rem;
   padding-bottom: clamp(3.5rem, 2.5rem + 4vw, 6rem);
-  border-bottom: 1px solid #3a362f;
+  border-bottom: 1px solid #27272a;
 }
 
 .footer__title {
@@ -1107,8 +1114,8 @@ a {
   gap: 0.875rem;
   padding: 0.375rem 1.625rem 0.375rem 0.375rem;
   border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--on-ink);
+  color: var(--ink);
   font-size: 1rem;
   font-weight: 500;
   text-decoration: none;
@@ -1116,7 +1123,7 @@ a {
 }
 
 a.pill-btn:hover {
-  background: var(--accent-ink);
+  background: #e4e4e7;
 }
 
 .pill-btn__icon {
