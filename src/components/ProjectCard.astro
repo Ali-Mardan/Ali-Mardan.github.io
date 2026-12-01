@@ -1,36 +1,53 @@
 ---
 import type { ProjectCard } from '../data/site';
+import Scribble from './Scribble.astro';
 
 interface Props {
   card: ProjectCard;
+  /** Optional handwritten note under a circled metric. Decorative. */
+  note?: string;
 }
 
-const { card } = Astro.props;
+const { card, note } = Astro.props;
 const headingId = `card-${card.id}`;
 ---
 
 <article class:list={['card', { 'card--placeholder': card.placeholder }]} aria-labelledby={headingId}>
-  <div class="card__media">
-    {card.image && (
-      <img src={card.image.src} alt={card.image.alt} loading="lazy" decoding="async" />
+  <div class:list={['card__media', { 'card__media--empty': !card.image }]}>
+    {card.image ? (
+      <img
+        src={card.image.src}
+        alt={card.image.alt}
+        width="1280"
+        height="800"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <div class="card__ph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><circle cx="9" cy="10" r="1.75"></circle><path d="M21 16l-5.2-5.2a1.5 1.5 0 0 0-2.1 0L5 19.5"></path></svg>
+        <span>project image</span>
+      </div>
     )}
   </div>
-  <p class="card__metric">{card.metric}</p>
   <div class="card__body">
+    <div class="card__top">
+      <p class="card__metric">
+        <span class="card__metric-value">{card.metric}</span>
+        {note && <Scribble kind="circle" class="card__circle" />}
+        {note && <span class="hand-note card__note" aria-hidden="true">{note}</span>}
+      </p>
+      <span class="card__arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+      </span>
+    </div>
+    <h3 class="card__title" id={headingId}>
+      {card.href ? <a href={card.href}>{card.title}</a> : card.title}
+    </h3>
+    <p class="card__line">{card.oneLine}</p>
     <ul class="card__tags" aria-label="Tags">
       {card.tags.map((tag) => <li>{tag}</li>)}
       {card.placeholder && <li class="card__tag--soon">Case study coming soon</li>}
     </ul>
-    <div class="card__foot">
-      <div>
-        <h3 class="card__title" id={headingId}>
-          {card.href ? <a href={card.href}>{card.title}</a> : card.title}
-        </h3>
-        <p class="card__line">{card.oneLine}</p>
-      </div>
-      <span class="card__arrow" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg>
-      </span>
-    </div>
   </div>
 </article>

@@ -1,0 +1,59 @@
+---
+/**
+ * Hand-drawn marks in the accent colour, like pen annotations on a deck.
+ * Always decorative: hidden from screen readers. Stroke is currentColor.
+ */
+type Kind = 'circle' | 'underline' | 'arrow-down-left' | 'arrow-up';
+
+interface Props {
+  kind: Kind;
+  class?: string;
+}
+
+const { kind, class: className } = Astro.props;
+
+const shapes: Record<Kind, { viewBox: string; paths: string[] }> = {
+  // An open loop that overshoots its start, as a pen circle does.
+  circle: {
+    viewBox: '0 0 200 110',
+    paths: [
+      'M140 14 C 96 2, 30 10, 12 46 C -2 78, 52 104, 112 100 C 170 96, 198 70, 190 42 C 182 16, 128 4, 78 12',
+    ],
+  },
+  // Two strokes, the second shorter, like a quick double underline.
+  underline: {
+    viewBox: '0 0 300 34',
+    paths: ['M4 18 C 70 8, 170 6, 296 13', 'M38 29 C 110 21, 190 20, 262 25'],
+  },
+  // A curl that loops once and lands pointing down-left.
+  'arrow-down-left': {
+    viewBox: '0 0 90 80',
+    paths: [
+      'M84 12 C 66 4, 50 10, 52 22 C 54 32, 66 30, 64 20 C 62 10, 40 12, 28 30 C 20 42, 16 54, 12 70',
+      'M12 70 L 8 54',
+      'M12 70 L 26 60',
+    ],
+  },
+  // A curve that rises and points up.
+  'arrow-up': {
+    viewBox: '0 0 90 90',
+    paths: ['M8 80 C 40 84, 64 60, 70 12', 'M70 12 L 58 24', 'M70 12 L 80 26'],
+  },
+};
+
+const shape = shapes[kind];
+---
+
+<svg
+  class:list={['scribble', `scribble--${kind}`, className]}
+  viewBox={shape.viewBox}
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  preserveAspectRatio="none"
+>
+  {shape.paths.map((d) => <path d={d} />)}
+</svg>

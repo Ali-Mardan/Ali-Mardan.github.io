@@ -71,6 +71,26 @@ export interface ExperienceEntry {
   dates: string;
 }
 
+/** One logo in the row under the hero. */
+export interface Organisation {
+  name: string;
+  /** A file in public/logos/. Width and height are the file's own. */
+  logo: { src: string; width: number; height: number };
+  /** Display height in px. */
+  displayHeight: number;
+}
+
+/** One polaroid in the photo strip. */
+export interface PhotoStripItem {
+  /** A file in public/photos/, e.g. '/photos/hackathon.jpg'. Unset until Ali adds it. */
+  src?: string;
+  alt: string;
+  /** Handwritten caption under the photo. */
+  caption: string;
+  /** True while the frame shows the 'photo coming' stand-in. */
+  placeholder: boolean;
+}
+
 /** A small outlined label, then a title on the left and a blurb on the right. */
 export interface SectionHeader {
   label: string;
@@ -105,20 +125,75 @@ export const contactLinks: ContactLink[] = [
   { label: 'GitHub', href: 'https://github.com/Ali-Mardan' },
 ];
 
-/** Text-only organisation pills under the hero. No brand logos (ADR 0004). */
-export const organisations: string[] = [
-  'University of Chicago',
-  'HERE Technologies',
-  'Unilever',
-  'The Coca-Cola Company',
+/**
+ * The logo row under the hero. Ali chose real logos, grey until hover or
+ * focus, in the second design pass (2026-12-01), replacing the text-only
+ * pills of ADR 0004. The files are from Wikimedia Commons; each source is in
+ * public/logos/SOURCES.md. `height` is the display height in px, set per logo
+ * so the four read at about the same visual weight.
+ */
+export const organisations: Organisation[] = [
+  {
+    name: 'The University of Chicago',
+    logo: { src: '/logos/uchicago.svg', width: 250, height: 63 },
+    displayHeight: 34,
+  },
+  {
+    name: 'HERE Technologies',
+    logo: { src: '/logos/here.svg', width: 90, height: 82 },
+    displayHeight: 58,
+  },
+  {
+    name: 'Unilever',
+    logo: { src: '/logos/unilever.svg', width: 1000, height: 214 },
+    displayHeight: 34,
+  },
+  {
+    name: 'The Coca-Cola Company',
+    logo: { src: '/logos/coca-cola.svg', width: 615, height: 193 },
+    displayHeight: 38,
+  },
 ];
 
+/**
+ * The polaroid photo strip. Every frame is a placeholder until Ali drops a
+ * photo into public/photos/ and sets `src` (and a real `alt`), then sets
+ * `placeholder` to false. The captions say what each photo should be. DRAFT.
+ */
+export const photoStrip: PhotoStripItem[] = [
+  { caption: 'HERE hackathon win, Chicago', alt: 'HERE hackathon win, Chicago', placeholder: true },
+  { caption: 'Coca-Cola summer, 2026', alt: 'Coca-Cola summer, 2026', placeholder: true },
+  { caption: 'UChicago', alt: 'UChicago', placeholder: true },
+  { caption: 'Lipton campaign shoot', alt: 'Lipton campaign shoot', placeholder: true },
+  { caption: 'Chicago', alt: 'Chicago', placeholder: true },
+  { caption: 'Hackathon team', alt: 'Hackathon team', placeholder: true },
+];
+
+/**
+ * The handwritten notes beside the hand-drawn marks. Decorative only (the
+ * markup hides them from screen readers); each restates an existing string,
+ * never a new claim. DRAFT.
+ */
+export const notes = {
+  /** Beside the headshot slot, pointing at it. */
+  headshot: "that's me",
+  /** Beside the stat whose value is `stat.value`. */
+  stat: { value: '1st of 13', text: 'out of 13 teams!' },
+  /** Under the circled metric on the Project Card with id `card.id`. */
+  card: { id: 'prefetching', text: '104s → 36s' },
+};
+
 /** Section headers. DRAFT. */
-export const sections: Record<'about' | 'experience' | 'work', SectionHeader> = {
+export const sections: Record<'about' | 'photos' | 'experience' | 'work', SectionHeader> = {
   about: {
     label: 'About',
     title: 'Three years growing consumer brands, now building with data and AI.',
     blurb: 'MS in Applied Data Science at the University of Chicago, expected December 2026.',
+  },
+  photos: {
+    label: 'Snapshots',
+    title: 'A few moments along the way.',
+    blurb: 'Photos are on the way; each frame says what goes in it.',
   },
   experience: {
     label: 'Experience',
@@ -186,8 +261,11 @@ export const experience: ExperienceEntry[] = [
 
 /**
  * The four planned version 1 projects (decision 8). They are stand-ins until
- * the real cards and Case Studies arrive in a later ticket: no image, no link,
- * and `placeholder: true` so they cannot ship unnoticed.
+ * the real cards and Case Studies arrive in a later ticket: no link, and
+ * `placeholder: true` so they cannot ship unnoticed. Images are set only where
+ * a public-safe one exists (assets inventory, 2026-11-30): the Prefetching
+ * architecture diagram from the pitch deck (slide 5) and one panel of the
+ * river repo's spatial map. The other cards show the 'project image' stand-in.
  * The Job-hunt system appears only in the AI View (ADR 0003), not here.
  */
 export const projects: ProjectCard[] = [
@@ -198,6 +276,10 @@ export const projects: ProjectCard[] = [
       'Co-built a multi-agent pipeline in which agents share one cached document prefix instead of re-reading it.',
     metric: '2.9x',
     tags: ['Multi-agent', 'Local LLM inference'],
+    image: {
+      src: '/projects/prefetching-architecture.png',
+      alt: 'Architecture diagram: an orchestrator warms up the local Llama model and keeps shared document prefixes hot in a prefix cache, while a bridge fingerprints each prompt.',
+    },
     placeholder: true,
   },
   {
@@ -225,6 +307,10 @@ export const projects: ProjectCard[] = [
       'Predicted river water quality in South Africa with XGBoost on 80+ engineered satellite and climate features.',
     metric: 'R² 0.75',
     tags: ['XGBoost', 'Satellite data'],
+    image: {
+      src: '/projects/river-spatial-map.png',
+      alt: 'Scatter map of the river monitoring stations across South Africa by longitude and latitude, each dot coloured by its measured total alkalinity.',
+    },
     placeholder: true,
   },
 ];

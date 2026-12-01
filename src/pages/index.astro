@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import ProjectCardView from '../components/ProjectCard.astro';
+import Scribble from '../components/Scribble.astro';
 import {
   cardsFor,
   experience,
   getView,
+  notes,
   organisations,
   person,
+  photoStrip,
   sections,
   stats,
 } from '../data/site';
@@ -16,11 +19,22 @@ import {
 const view = getView();
 const { main, other } = cardsFor(view);
 const year = new Date().getFullYear();
+
+/** Split a hero line so its last word can carry a hand-drawn mark. */
+function lastWord(line: string): [string, string] {
+  const i = line.lastIndexOf(' ');
+  return i < 0 ? ['', line] : [line.slice(0, i + 1), line.slice(i + 1)];
+}
+const [line1Head, line1Word] = lastWord(view.heroLines[0]);
+const [line2Head, line2Word] = lastWord(view.heroLines[1]);
+
+/** Small alternating tilts for the polaroids, in degrees. */
+const tilts = [-3, 2, -1.5, 3, -2.5, 1.5];
 ---
 
 <Base>
   <header class="site-header wrap">
-    <a class="wordmark" href="/">{person.name}</a>
+    <a class="wordmark" href="/">{person.name}<span class="wordmark__dot" aria-hidden="true">.</span></a>
     <nav class="site-nav" aria-label="Primary">
       <ul>
         <li><a href="#about">About</a></li>
@@ -34,16 +48,28 @@ const year = new Date().getFullYear();
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
       <h1 class="hero__title" id="headline">
-        <span>{view.heroLines[0]}</span>
-        <span>{view.heroLines[1]}</span>
+        <span class="hero__line">{line1Head}<span class="mark mark--circle">{line1Word}<Scribble kind="circle" /></span></span>
+        <span class="hero__line">{line2Head}<span class="mark mark--underline">{line2Word}<Scribble kind="underline" /></span></span>
       </h1>
-      {/* HEADSHOT SLOT (decision 11): set person.headshot in src/data/site.ts. */}
-      <div class="hero__photo" data-slot="headshot">
-        {person.headshot ? (
-          <img src={person.headshot.src} alt={person.headshot.alt} width="480" height="560" />
-        ) : (
-          <span class="hero__photo-label" aria-hidden="true">Photo</span>
-        )}
+      <div class="hero__side">
+        {/* HEADSHOT SLOT (decision 11): set person.headshot in src/data/site.ts. */}
+        <figure class="hero__photo polaroid" data-slot="headshot">
+          <div class="polaroid__img">
+            {person.headshot ? (
+              <img src={person.headshot.src} alt={person.headshot.alt} width="480" height="560" />
+            ) : (
+              <div class="ph" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.75"></circle><path d="M4.5 20.25c1.1-3.9 4-5.75 7.5-5.75s6.4 1.85 7.5 5.75"></path></svg>
+                <span>headshot coming</span>
+              </div>
+            )}
+          </div>
+          <figcaption class="polaroid__caption">{person.name}, {person.location.split(',')[0]}</figcaption>
+        </figure>
+        <p class="hero__note" aria-hidden="true">
+          <span class="hand-note">{notes.headshot}</span>
+          <Scribble kind="arrow-up" />
+        </p>
       </div>
       <p class="hero__intro">Hi, I'm {person.name}. {view.headline}</p>
     </section>
@@ -56,12 +82,26 @@ const year = new Date().getFullYear();
             aria-label={copy === 0 ? 'Organisations' : undefined}
             aria-hidden={copy === 1 ? 'true' : undefined}
           >
-            {[...organisations, ...organisations].map((org, i) => (
-              <li
-                class:list={['org-pill', { 'org-pill--rep': i >= organisations.length }]}
-                aria-hidden={i >= organisations.length ? 'true' : undefined}
-              >{org}</li>
-            ))}
+            {[...organisations, ...organisations].map((org, i) => {
+              const rep = copy === 1 || i >= organisations.length;
+              return (
+                <li
+                  class:list={['logo', { 'logo--rep': i >= organisations.length }]}
+                  aria-hidden={i >= organisations.length ? 'true' : undefined}
+                  tabindex={rep ? undefined : 0}
+                >
+                  <img
+                    src={org.logo.src}
+                    alt={rep ? '' : org.name}
+                    width={org.logo.width}
+                    height={org.logo.height}
+                    style={`height:${org.displayHeight}px`}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </li>
+              );
+            })}
           </ul>
         ))}
       </div>
@@ -79,12 +119,49 @@ const year = new Date().getFullYear();
         </div>
         <dl class="stats">
           {stats.map((s) => (
-            <div class="stat">
+            <div class:list={['stat', { 'stat--noted': s.value === notes.stat.value }]}>
               <dt class="stat__value">{s.value}</dt>
               <dd class="stat__caption">{s.caption}</dd>
+              {s.value === notes.stat.value && (
+                <span class="stat__note" aria-hidden="true">
+                  <Scribble kind="arrow-down-left" />
+                  <span class="hand-note">{notes.stat.text}</span>
+                </span>
+              )}
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+
+    <section class="section section--photos" aria-labelledby="photos-heading">
+      <div class="wrap">
+        <p class="pill-label">{sections.photos.label}</p>
+        <div class="section__head">
+          <h2 id="photos-heading">{sections.photos.title}</h2>
+          <p class="section__blurb">{sections.photos.blurb}</p>
+        </div>
+      </div>
+      <div class="strip-scroll" tabindex="0" role="region" aria-label="Photo strip">
+        <ul class="strip">
+          {photoStrip.map((photo, i) => (
+            <li style={`--tilt:${tilts[i % tilts.length]}deg`}>
+              <figure class="polaroid polaroid--strip">
+                <div class="polaroid__img">
+                  {photo.src ? (
+                    <img src={photo.src} alt={photo.alt} width="400" height="500" loading="lazy" decoding="async" />
+                  ) : (
+                    <div class="ph" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2l1.4 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"></path><circle cx="12" cy="12.75" r="3.25"></circle></svg>
+                      <span>photo coming</span>
+                    </div>
+                  )}
+                </div>
+                <figcaption class="polaroid__caption">{photo.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
@@ -121,7 +198,9 @@ const year = new Date().getFullYear();
         <p class="section__blurb">{sections.work.blurb}</p>
       </div>
       <ul class="cards">
-        {main.map((card) => <li><ProjectCardView card={card} /></li>)}
+        {main.map((card) => (
+          <li><ProjectCardView card={card} note={card.id === notes.card.id ? notes.card.text : undefined} /></li>
+        ))}
       </ul>
     </section>
 
