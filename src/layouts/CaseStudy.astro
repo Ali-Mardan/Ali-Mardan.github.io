@@ -49,6 +49,20 @@ const year = new Date().getFullYear();
           </ol>
         </section>
 
+        {study.notes?.map((note, i) => (
+          <section class="cs__block cs__note" aria-labelledby={`cs-note-${i}`}>
+            <h2 class="cs__h" id={`cs-note-${i}`}>{note.heading}</h2>
+            <p>{note.text}</p>
+            {note.links && note.links.length > 0 && (
+              <ul class="cs__links cs__note-links">
+                {note.links.map((l) => (
+                  <li><a href={l.href} rel="noopener" target="_blank">{l.label}</a></li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
         <dl class="cs__meta">
           <div>
             <dt class="cs__h">Role</dt>
@@ -123,6 +137,19 @@ const year = new Date().getFullYear();
             ))}
           </dl>
         </section>
+        {/* Plots go under the result they back up. */}
+        {study.figure?.kind === 'images' && (
+          <div class="cs__plots">
+            {study.figure.images.map((f) => (
+              <figure class="cs__figure">
+                <div class="cs__shot">
+                  <img src={f.image.src} alt={f.image.alt} width={f.image.width} height={f.image.height} loading="lazy" decoding="async" />
+                </div>
+                <figcaption>{f.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   </main>

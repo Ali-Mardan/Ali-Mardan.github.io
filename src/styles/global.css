@@ -1443,6 +1443,20 @@ a.pill-btn:hover .pill-btn__icon {
   line-height: 1.45;
 }
 
+/* Plots stacked under the result (figure kind 'images'). */
+.cs__plots {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cs__note p {
+  margin: 0;
+}
+
+.cs__note-links {
+  margin-top: 0.625rem;
+}
+
 @media (max-width: 55.99rem) {
   .cs__grid {
     grid-template-columns: 1fr;

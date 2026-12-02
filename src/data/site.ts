@@ -57,13 +57,22 @@ export interface SiteImage {
 }
 
 /**
- * The one figure on a Case Study: a before-and-after pair, a single image, or
- * a short Process Diagram drawn as numbered steps (no image file needed).
+ * The one figure on a Case Study: a before-and-after pair, a single image, a
+ * short Process Diagram drawn as numbered steps (no image file needed), or
+ * plots, each with its own caption, stacked under the result.
  */
 export type CaseStudyFigure =
   | { kind: 'before-after'; before: SiteImage; after: SiteImage; caption: string }
   | { kind: 'image'; image: SiteImage; caption: string }
-  | { kind: 'steps'; steps: string[]; caption: string };
+  | { kind: 'steps'; steps: string[]; caption: string }
+  | { kind: 'images'; images: { image: SiteImage; caption: string }[] };
+
+/** A short titled paragraph after 'What I did', e.g. a caveat on the result. */
+export interface CaseStudyNote {
+  heading: string;
+  text: string;
+  links?: ContactLink[];
+}
 
 /**
  * A one-screen Case Study page at `/work/<slug>/` (decision 7): problem, what
@@ -87,6 +96,8 @@ export interface CaseStudy {
   didHeading?: string;
   /** What was done, one step per item. */
   did: string[];
+  /** Short paragraphs after `did`, e.g. what the result depends on. */
+  notes?: CaseStudyNote[];
   /** The result as big numbers with captions. */
   results: Stat[];
   role: string;
@@ -355,14 +366,14 @@ export const projects: ProjectCard[] = [
     id: 'river',
     title: 'River Water Quality',
     oneLine:
-      'Predicted river water quality in South Africa with XGBoost on 80+ engineered satellite and climate features.',
-    metric: 'R² 0.75',
+      'Predicted three water quality measures for South African rivers with XGBoost on 80+ engineered satellite and climate features.',
+    metric: 'R² 0.56–0.75',
     tags: ['XGBoost', 'Satellite data'],
     image: {
       src: '/projects/river-spatial-map.png',
       alt: 'Scatter map of the river monitoring stations across South Africa by longitude and latitude, each dot coloured by its measured total alkalinity.',
     },
-    placeholder: true,
+    href: '/work/river-water-quality/',
   },
   {
     id: 'family-store',
@@ -562,6 +573,75 @@ export const caseStudies: CaseStudy[] = [
         'A voice reply in the owner’s language',
       ],
       caption: 'How Oasis turns open data into advice for one business.',
+    },
+  },
+  /*
+   * The four version 1 Case Studies (ticket 05). DRAFT (decision 15). Facts come
+   * only from the jukebox and the stream masters; River Water Quality also from
+   * its public repo's README (Ali-Mardan/water-quality-prediction-model), whose
+   * per-target scores and target-derived-feature caveat the page matches. No
+   * dollar figures (decision 34); the prefetching engine is never named
+   * (decision 16); HERE gets a Process Diagram only (ADR 0004).
+   */
+  {
+    slug: 'river-water-quality',
+    cardId: 'river',
+    title: 'River Water Quality',
+    kicker: 'EY AI & Data Challenge',
+    summary:
+      'Predicting three water quality measures for South African rivers from satellite and climate data, with XGBoost.',
+    problem:
+      'South Africa samples river water at fixed monitoring stations, and sampling is sparse in time and place. The task was to predict total alkalinity, electrical conductance and dissolved reactive phosphorus at sites and dates without a sample. All three are dissolved in the water, so a satellite cannot see them directly; the model has to learn them from land cover, terrain, soil, rainfall and the spectral signature of the area. The training data has 9,319 samples from 162 stations, taken between 2011 and 2015.',
+    did: [
+      'Engineered 80+ features for each sample: Landsat spectral indices and TerraClimate climate variables from the Microsoft Planetary Computer, plus rolling 3- and 6-month rainfall, soil, terrain, land cover and seasonal terms.',
+      'Validated by station, not by row: the final evaluation holds out 20% of the stations, so the model cannot score well by memorizing places.',
+      'Trained a separate XGBoost regressor for each target. Deep trees fit the training stations almost perfectly and did worse on held-out ones, so the final models are shallow (depth 2 to 4) and strongly regularized.',
+      'Compared random forest, gradient boosting and ridge baselines, an LSTM and Nixtla’s TimeGPT along the way.',
+    ],
+    notes: [
+      {
+        heading: 'What the numbers depend on',
+        text: 'The strongest features are built from measured target values: the average at the station and the value at nearby stations. Without those six features, held-out R² falls to 0.18 for alkalinity, 0.06 for conductance and 0.10 for phosphorus. So the 0.56 to 0.75 range holds where nearby or past measurements exist; satellite and climate features alone explain little at a station that has never been sampled.',
+      },
+    ],
+    results: [
+      { value: 'R² 0.75', caption: 'electrical conductance, on the held-out stations' },
+      { value: 'R² 0.70', caption: 'total alkalinity, on the held-out stations' },
+      { value: 'R² 0.56', caption: 'dissolved reactive phosphorus (log scale), on the held-out stations' },
+      { value: '33 of 162', caption: 'stations held out for the final evaluation' },
+    ],
+    role: 'I engineered the 80+ features and trained and tuned the three XGBoost models. The code, data and every plot are in my public repo.',
+    stack: ['Python', 'XGBoost', 'scikit-learn', 'pandas', 'Landsat', 'TerraClimate', 'Microsoft Planetary Computer'],
+    links: [
+      {
+        label: 'Code and write-up on GitHub',
+        href: 'https://github.com/Ali-Mardan/water-quality-prediction-model',
+      },
+    ],
+    figure: {
+      kind: 'images',
+      images: [
+        {
+          image: {
+            src: '/projects/river-actual-vs-predicted.png',
+            alt: 'Scatter plot of predicted against measured electrical conductance at the held-out stations, with a dashed 1:1 line; most points sit close to the line, and the highest values are under-predicted.',
+            width: 1000,
+            height: 833,
+          },
+          caption:
+            'Electrical conductance at the held-out stations: predicted against measured, with the 1:1 line. The plots for all three targets are in the repo.',
+        },
+        {
+          image: {
+            src: '/projects/river-feature-importance.png',
+            alt: 'Bar chart of the top 10 features for electrical conductance by XGBoost gain; the station average, loc_mean_cond, is far ahead, followed by neighbor_conductance, then rainfall and seasonal features.',
+            width: 1000,
+            height: 1006,
+          },
+          caption:
+            'The top 10 features for conductance. The station average and the nearby stations lead by far, which is why the scores depend on past measurements.',
+        },
+      ],
     },
   },
 ];
