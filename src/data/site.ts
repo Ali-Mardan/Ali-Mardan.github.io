@@ -322,13 +322,14 @@ export const experience: ExperienceEntry[] = [
 ];
 
 /**
- * The four planned version 1 projects (decision 8). They are stand-ins until
- * the real cards and Case Studies arrive in a later ticket: no link, and
- * `placeholder: true` so they cannot ship unnoticed. Images are set only where
- * a public-safe one exists (assets inventory, 2026-11-30): the Prefetching
- * architecture diagram from the pitch deck (slide 5) and one panel of the
- * river repo's spatial map. The other cards show the 'project image' stand-in.
- * The Job-hunt system appears only in the AI View (ADR 0003), not here.
+ * The four version 1 projects (decision 8), each linking to its Case Study
+ * (ticket 05). Images are set only where a public-safe one exists (assets
+ * inventory, 2026-11-30): the Prefetching architecture diagram from the pitch
+ * deck (slide 5) and one panel of the river repo's spatial map. The HERE and
+ * Lipton cards show the 'project image' stand-in; HERE maps stay off the site
+ * until HERE gives its OK (ADR 0004), though a team photo of the win may go on
+ * its card (decision 19). The Job-hunt system appears only in the AI View
+ * (ADR 0003), not here.
  */
 export const projects: ProjectCard[] = [
   {
@@ -342,7 +343,7 @@ export const projects: ProjectCard[] = [
       src: '/projects/prefetching-architecture.png',
       alt: 'Architecture diagram: an orchestrator warms up the local Llama model and keeps shared document prefixes hot in a prefix cache, while a bridge fingerprints each prompt.',
     },
-    placeholder: true,
+    href: '/work/pipeline-prefetching/',
   },
   {
     id: 'here',
@@ -351,7 +352,7 @@ export const projects: ProjectCard[] = [
       'An agentic AI workflow that turns city ordinance PDFs into structured school-zone rules.',
     metric: '1st of 13',
     tags: ['Agentic AI', 'Hackathon'],
-    placeholder: true,
+    href: '/work/here/',
   },
   {
     id: 'lipton',
@@ -360,7 +361,7 @@ export const projects: ProjectCard[] = [
       'A/B pricing experiments informed 15% revenue growth across the Lipton portfolio.',
     metric: '15%',
     tags: ['A/B testing', 'Brand management'],
-    placeholder: true,
+    href: '/work/lipton/',
   },
   {
     id: 'river',
@@ -642,6 +643,142 @@ export const caseStudies: CaseStudy[] = [
             'The top 10 features for conductance. The station average and the nearby stations lead by far, which is why the scores depend on past measurements.',
         },
       ],
+    },
+  },
+  {
+    slug: 'pipeline-prefetching',
+    cardId: 'prefetching',
+    title: 'Multi-Agent Pipeline Prefetching',
+    kicker: 'Cheetah.ai · UChicago Uncommon Hacks 2026',
+    badge: 'Hackathon team project',
+    summary:
+      'Cheetah.ai: a multi-agent AI pipeline in which agents share one cached document prefix instead of re-reading it, cutting total time-to-first-token 2.9x (104s to 36s) with local LLM inference.',
+    problem:
+      'In a multi-agent pipeline, each agent starts by reading the same long document before it can answer. With local LLM inference, every one of those re-reads adds to the wait for the first token, and across the whole pipeline the wait adds up.',
+    didHeading: 'What the team built',
+    did: [
+      'A pipeline in which the agents share one cached document prefix instead of each re-reading the document.',
+      'An orchestrator that looks ahead at what the agents will need, warms the local model before they ask, and keeps the documents in use resident in the prefix cache while evicting the rest.',
+      'A bridge that splits each prompt into the shared part (system prompt and document) and the task, and fingerprints the shared part so it can be matched in the cache.',
+      'A before-and-after measurement of total time-to-first-token across the pipeline: 104s down to 36s.',
+    ],
+    results: [
+      { value: '2.9x', caption: 'faster total time-to-first-token across the pipeline' },
+      { value: '104s → 36s', caption: 'total time-to-first-token, before and after prefetching' },
+    ],
+    role: 'Team project. My part: I co-developed the idea, finished the pitch deck and pair-programmed the code, so the commits are under my teammates’ names. Devpost lists the whole team.',
+    stack: ['Python', 'Local LLM inference', 'Prefix caching', 'Multi-agent orchestration'],
+    links: [
+      { label: 'Cheetah.ai on Devpost', href: 'https://devpost.com/software/cheetah-ai' },
+      { label: 'Code: samadmd786/cheetah.ai', href: 'https://github.com/samadmd786/cheetah.ai' },
+    ],
+    figure: {
+      kind: 'image',
+      image: {
+        src: '/projects/prefetching-architecture.png',
+        alt: 'Architecture diagram: an orchestrator (observe, look ahead, act, adapt) proactively warms up the local LLM and keeps shared document prefixes hot in a prefix cache, while a bridge fingerprints the system-and-document part of each prompt.',
+        width: 1280,
+        height: 800,
+      },
+      caption:
+        'The architecture from the team’s pitch deck: the orchestrator warms the local LLM ahead of time and the prefix cache keeps shared documents hot.',
+    },
+  },
+  {
+    slug: 'lipton',
+    cardId: 'lipton',
+    title: 'Lipton / Unilever',
+    kicker: 'Unilever Tea, Karachi · 2022 – 2025',
+    summary:
+      'Three years as an Assistant Brand Manager at Lipton Teas & Infusions (Unilever Tea): a relaunch, a repositioning and a national launch, steered by pricing experiments and measured with causal models.',
+    problem:
+      'Each brand I managed had a different job: relaunch Lipton Green Tea as a healthy daily habit, take Brooke Bond Supreme from a rural-focused brand to a national player, and grow Lipton’s penetration across the portfolio.',
+    did: [
+      'Lipton Green Tea: led the relaunch across product, price, packaging and promotion, and partnered with R&D on a non-bitter base that won blind taste tests, launching 6 new flavors to drive trial.',
+      'Brooke Bond Supreme: repositioned it as a national brand with integrated campaigns across TV, digital, billboards, in-store and PR, including ‘Bara dana baree zaiqaydar’, and found the high-potential rural store clusters with a K-Means model on distributor sales.',
+      'Lipton: ran A/B pricing experiments across the portfolio, built business cases for the pack-price architecture to favor high-sale, high-margin SKUs, and executed the 360-degree ‘The New Rich and Strong Lipton’ campaign on the insight of strength without bitterness.',
+      'Jar of Joy: led a cross-functional team of 8 to launch it nationally for Ramzan 2024, and worked on its Effie entry; it was an Effie Pakistan 2025 finalist.',
+      'Measured what campaigns added with a Difference-in-Differences model that controls for seasonality and competitor actions, and built Power BI dashboards on household panel, retail audit and sales data that cut manual reporting time by over 30%.',
+    ],
+    notes: [
+      {
+        heading: 'Then: The Coca-Cola Company, summer 2026',
+        text: 'As a Brand Management intern on Topo Chico and Gold Peak, I ran category audits of RTD tea in the West and premium sparkling water in New York, combining Nielsen retail audit, consumer panel and brand health data, and turned them into a full-funnel marketing playbook presented to brand leadership.',
+        links: [
+          {
+            label: 'Topo Chico',
+            href: 'https://www.coca-colacompany.com/brands/waters-and-hydration/topo-chico',
+          },
+          { label: 'Gold Peak', href: 'https://www.coca-colacompany.com/brands/coffee-tea/gold-peak' },
+        ],
+      },
+    ],
+    results: [
+      { value: '15%', caption: 'revenue growth across the Lipton portfolio, informed by A/B pricing experiments' },
+      { value: '2x', caption: 'Jar of Joy sales against forecast' },
+      { value: '2x', caption: 'value and volume growth year on year from the Lipton Green Tea relaunch' },
+      { value: '+30%', caption: 'Brooke Bond Supreme revenue year on year after the repositioning' },
+      { value: '11.4M', caption: 'YouTube views of the Jar of Joy Ramzan ad (about, Nov 2026)' },
+      { value: '7.0M', caption: 'YouTube views of the Supreme Danedar ad (about, Nov 2026)' },
+    ],
+    role: 'Assistant Brand Manager, Lipton Teas & Infusions (Unilever Tea), Aug 2022 – Aug 2025: Lipton Green Tea, then Brooke Bond Supreme, then Lipton.',
+    stack: ['A/B testing', 'Difference-in-Differences', 'K-Means', 'Power BI', 'Python', 'SQL', 'Retail audit', 'Consumer panel'],
+    links: [
+      { label: 'Jar of Joy ad', href: 'https://www.youtube.com/watch?v=3K-0xWPYlHM' },
+      { label: 'Effie Pakistan 2025 finalists', href: 'https://effiepakistan.org/effie-2025-finalists/' },
+      { label: 'The New Rich and Strong Lipton', href: 'https://www.youtube.com/watch?v=cMmN8tH9CXI' },
+      { label: 'Supreme Danedar ad', href: 'https://www.youtube.com/watch?v=9xa7txqlmeI' },
+      { label: 'Lipton Pakistan range', href: 'https://www.liptonteas.com/pk/' },
+    ],
+    figure: {
+      kind: 'steps',
+      steps: [
+        'Retail audit, consumer panel and sales data',
+        'Power BI dashboards and store clustering',
+        'A/B pricing tests and pack-price business cases',
+        'Campaigns and launches across TV, digital and retail',
+        'Difference-in-Differences: what a campaign added',
+      ],
+      caption: 'How the brand work moved from data to decision. The analyses themselves stay internal.',
+    },
+  },
+  {
+    slug: 'here',
+    cardId: 'here',
+    title: 'HERE Technologies',
+    kicker: 'Data Science / AI Engineering Intern · Mar 2026 – now',
+    badge: 'Hackathon winner',
+    summary:
+      'Won HERE’s Chicago hackathon, first of 13 teams, with an agentic AI workflow that turns city ordinance PDFs into structured school-zone rules, then joined the Spatial Data Analytics and Engineering team to map school zones automatically.',
+    problem:
+      'School-zone rules (where a zone starts and ends, its speed limit and its enforcement hours) sit in city ordinances and fragmented municipal data. Getting them right on the map has relied on manual review.',
+    did: [
+      'Hackathon: built an agentic AI workflow in which a local LLM (Qwen2.5-7B on Ollama) reads city ordinance PDFs, searches HERE’s location data and outputs structured school-zone rules: boundaries, speed limits and enforcement hours. It won, first of 13 teams, and led to my role on the team.',
+      'Built a classification model in Python and SQL that checks which map locations are real schools, by name and distance, cutting false positives by 80%.',
+      'Built an automated pipeline that maps school-zone boundaries from school locations, the road network and sign data, validates them against traffic data and sends only low-confidence cases to human review.',
+      'Developed a time-series change-point model (PELT) that scores each school zone’s reliability from 15.3M rows of traffic data, queried in SQL on Starburst.',
+      'GeoAI Global Hackathon: corrected 1,790 misplaced crowdsourced traffic-sign detections from 12 data sources across 5 countries, snapping GPS traces to the road network and matching each to a verified sign with logistic regression. Top 2 of 7 global teams, presented to the C-suite in Germany.',
+    ],
+    results: [
+      { value: '1st of 13', caption: 'teams at HERE’s Chicago hackathon' },
+      { value: '~60%', caption: 'less manual review effort (estimated) from the school-zone pipeline' },
+      { value: '80%', caption: 'fewer false-positive school locations' },
+      { value: '97%', caption: 'less traffic-sign position error; top 2 of 7 global teams' },
+    ],
+    role: 'Data Science / AI Engineering Intern on the Spatial Data Analytics and Engineering team, Mar 2026 – present. Both hackathon entries were team projects.',
+    stack: ['Python', 'SQL', 'Starburst', 'Ollama', 'Qwen2.5-7B', 'scikit-learn', 'PELT change-point detection', 'Logistic regression'],
+    links: [],
+    figure: {
+      kind: 'steps',
+      steps: [
+        'City ordinance PDFs',
+        'A local LLM agent reads them and searches location data',
+        'Structured rules: boundaries, limits, hours',
+        'Zones mapped from school locations, roads and signs',
+        'Traffic-data check; unsure zones go to review',
+      ],
+      caption:
+        'From a city ordinance to a reviewed school zone. Steps 1–3 are the hackathon workflow; 4–5 are the pipeline that followed.',
     },
   },
 ];
