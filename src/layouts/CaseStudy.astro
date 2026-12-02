@@ -17,7 +17,7 @@ const keys: string[] = [...viewKeys];
 const year = new Date().getFullYear();
 ---
 
-<Base title={`${study.title} · ${person.name}`} description={study.summary}>
+<Base title={`${study.title} · ${person.name}`} description={study.summary} noindex={study.noindex}>
   <header class="site-header site-header--cs wrap">
     <a class="wordmark" href="/" data-home>{person.name}<span class="wordmark__dot" aria-hidden="true">.</span></a>
     <a class="pill-outline" href="/#work" data-home>

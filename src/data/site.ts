@@ -6,10 +6,11 @@
  *
  * Views (ADR 0001): each View has an entry in `views` under its `?for=` key
  * with its own headline, about paragraph and card order; Project Cards that
- * fit that View poorly go in `otherWork`. Only `openworks` (ADR 0005) is built
- * so far; the four Stream Views (marketing, pm, ds, ai) come in ticket 06 and
- * only need an entry in `views`. An unknown or missing key falls back to the
- * Default View. The `?for=` names must never change once links are sent.
+ * fit that View poorly go in `otherWork`. The four Stream Views (marketing, pm,
+ * ds, ai; ticket 06) and `openworks` (ADR 0005) are built. An unknown or
+ * missing key falls back to the Default View. The `?for=` names must never
+ * change once links are sent. The Job-hunt system card is in the `ai` View
+ * only (ADR 0003): no other View lists it, not even in Other Work.
  */
 
 /**
@@ -104,6 +105,12 @@ export interface CaseStudy {
   stack: string[];
   links: ContactLink[];
   figure?: CaseStudyFigure;
+  /**
+   * Keep the page out of search results (`<meta name="robots" content="noindex">`).
+   * Set only on the Job-hunt system, which is meant to be seen from the AI View
+   * alone (ADR 0003).
+   */
+  noindex?: boolean;
 }
 
 export interface ContactLink {
@@ -399,26 +406,44 @@ export const projects: ProjectCard[] = [
     href: '/work/oasis/',
   },
   /*
-   * DRAFT STAND-INS (ticket 10). The OpenWorks View lists these two after the
-   * Case Studies (ADR 0005), but no card text for them exists yet in this
-   * file. Their wording must come from the masters or the jukebox, approved by
-   * Ali, before they can ship.
+   * The HRI Lab and workshop cards, which the OpenWorks View lists after its
+   * Case Studies (ADR 0005). DRAFT (decision 15). HRI Lab: the jukebox's
+   * Data Science line for the Human-Robot-Interaction Lab role (Jan – May 2026)
+   * and the AI master's sub-300ms line. Workshops: the IBA Data Science Society
+   * line in the jukebox and the marketing master (Jan – Dec 2021), the only
+   * workshop experience in either source. Neither has a Case Study.
    */
   {
     id: 'hri-lab',
-    title: 'HRI Lab data extraction',
-    oneLine: 'Draft: the line for this card is still to be written from the masters.',
-    metric: 'Draft',
-    tags: ['Data extraction'],
-    placeholder: true,
+    title: 'HRI Lab feature extraction',
+    oneLine:
+      'A real-time pipeline for UChicago’s Human-Robot Interaction Lab that extracts features from live 4-speaker audio to measure conversational equity across six dimensions, processing each turn in under 300ms.',
+    metric: '<300ms',
+    tags: ['Real-time audio', 'Research'],
   },
   {
     id: 'workshops',
-    title: 'Workshop experience',
-    oneLine: 'Draft: the line for this card is still to be written from the masters.',
-    metric: 'Draft',
-    tags: ['Workshops'],
-    placeholder: true,
+    title: 'Workshops: IBA Data Science Society',
+    oneLine:
+      'Co-founded the university’s first student-led analytics community, leading a team of 20 to launch it to 200+ participants and organizing 10+ events and workshops with industry experts.',
+    metric: '10+ events',
+    tags: ['Workshops', 'Community'],
+  },
+  /*
+   * The Job-hunt system (ADR 0003): in the `ai` View only, never in the Default
+   * View or another View's Other Work, and linked from nowhere else. Framed as
+   * an evaluation and grounded-generation pipeline with a human in the loop;
+   * no link to its code. DRAFT (decision 15). Numbers: the jukebox's
+   * AI Job-Search Workflow lines and the Job-hunt repo's docs/improvement-log.md.
+   */
+  {
+    id: 'job-hunt-system',
+    title: 'AI Job-Search Workflow',
+    oneLine:
+      'An evaluation and grounded-generation pipeline: a benchmarked LLM judge and fit scoring narrow 34,903 tracked postings to under 1%, each resume is written only from a verified career corpus, and a human in the loop reviews every output.',
+    metric: '<1%',
+    tags: ['LLM-as-a-judge', 'Evaluations', 'Grounded generation', 'Human in the loop'],
+    href: '/work/job-hunt-system/',
   },
 ];
 
@@ -448,9 +473,72 @@ const openworksView: View = {
   otherWork: ['prefetching', 'here', 'lipton', 'river'],
 };
 
+/*
+ * The four Stream Views (ADR 0001, ticket 06). DRAFT (decision 15): each
+ * View's text is drawn from its stream's master (marketing, product-manager,
+ * data-scientist, ai-llm-engineering), with the jukebox for the exact wording.
+ * No dollar figures (decision 34), no GPA. Job titles follow the site's
+ * Experience rows, so one page never gives the same role two names.
+ */
+
+/** `?for=marketing`: brand management first, data as the edge. DRAFT. */
+const marketingView: View = {
+  heroLines: ['Growing Brands', 'with Data'],
+  headline:
+    'Brand management and go-to-market strategy, sharpened by data science and causal measurement.',
+  about: [
+    'I spent three years as an Assistant Brand Manager at Lipton Teas & Infusions (Unilever Tea). I led the Lipton Green Tea relaunch across the full marketing mix, doubling value and volume year on year; repositioned Brooke Bond Supreme from a rural-focused brand to a national player, growing revenue 30% year on year; and led a cross-functional team of 8 to launch Jar of Joy nationally, at 2x sales against forecast. A/B pricing experiments steered the portfolio, and a Difference-in-Differences model measured what a consumer campaign actually added. In summer 2026, as a Brand Management intern at The Coca-Cola Company, I ran category audits for Topo Chico and Gold Peak and turned them into a full-funnel marketing playbook for brand leadership. I’m now completing an MS in Applied Data Science at the University of Chicago (expected December 2026).',
+  ],
+  cardOrder: ['lipton', 'family-store', 'here', 'oasis', 'workshops'],
+  otherWork: ['river', 'prefetching', 'hri-lab'],
+};
+
+/** `?for=pm`: shipping with cross-functional teams, building AI hands-on. DRAFT. */
+const pmView: View = {
+  heroLines: ['From Insight', 'to Product'],
+  headline:
+    'A data-driven product builder who ships with cross-functional teams and builds AI hands-on.',
+  about: [
+    'In three years as an Assistant Brand Manager at Lipton Teas & Infusions (Unilever Tea), I launched 3 product extensions on the long-term roadmap, running Agile delivery across Supply Chain, Sales and R&D to cut time-to-market 20% with 100% on-time delivery; triaged 20 competing requests against supply-chain capacity; and drove 15% revenue growth and 12.5M new users across the portfolio through A/B pricing experiments. Now I build AI products hands-on. As a Data Science / AI Engineering Intern at HERE Technologies, I won the Chicago hackathon, first of 13 teams, with an agentic AI solution for school-zone rules, then built a mapping pipeline that sends only low-confidence cases to human review, for an estimated 60% less review effort. In summer 2026 I worked in brand management at The Coca-Cola Company, and I’m completing an MS in Applied Data Science at the University of Chicago (expected December 2026).',
+  ],
+  cardOrder: ['here', 'lipton', 'prefetching', 'family-store', 'oasis', 'hri-lab'],
+  otherWork: ['river', 'workshops'],
+};
+
+/** `?for=ds`: models, causal inference and experiments that moved decisions. DRAFT. */
+const dsView: View = {
+  heroLines: ['From Data', 'to Decisions'],
+  headline:
+    'Data science from the model to the decision: machine learning, causal inference and experimentation, grounded in three years of business results.',
+  about: [
+    'I’m completing an MS in Applied Data Science at the University of Chicago (expected December 2026) and work as a Data Science / AI Engineering Intern at HERE Technologies. There I built a classification model in Python and SQL that checks which map locations are real schools, cutting false positives by 80%, and a time-series change-point model (PELT) that scores each school zone’s reliability from 15.3M rows of traffic data. In HERE’s GeoAI Global Hackathon, my team matched crowdsourced traffic signs to known sign poles with logistic regression, cutting position error by 97% and placing top 2 of 7. Before that, as an Assistant Brand Manager at Lipton Teas & Infusions (Unilever Tea), I built a Difference-in-Differences model that measured a consumer campaign’s causal impact, a K-Means model that found high-potential rural stores for a 10% revenue uplift, and the A/B pricing experiments behind 15% revenue growth.',
+  ],
+  cardOrder: ['river', 'here', 'lipton', 'oasis', 'hri-lab', 'prefetching'],
+  otherWork: ['family-store', 'workshops'],
+};
+
+/**
+ * `?for=ai`: LLM systems, evaluations and grounded generation. The only View
+ * with the Job-hunt system (ADR 0003). DRAFT.
+ */
+const aiView: View = {
+  heroLines: ['LLMs, Agents', 'and Evals'],
+  headline:
+    'AI engineering: agentic LLM workflows, evaluations and grounded generation, with a human in the loop where it matters.',
+  about: [
+    'I’m completing an MS in Applied Data Science at the University of Chicago (expected December 2026), with coursework in generative AI (LLMs, RAG, AI agents), and work as a Data Science / AI Engineering Intern at HERE Technologies. There I won the Chicago hackathon, first of 13 teams, with an agentic AI workflow in which a local LLM (Qwen2.5-7B on Ollama) reads city ordinance PDFs and outputs structured school-zone rules, then built a human-in-the-loop mapping pipeline that routes only low-confidence cases to reviewers. At UChicago Uncommon Hacks 2026, my team cut a multi-agent pipeline’s total time-to-first-token 2.9x (104s to 36s) by having agents share one cached document prefix. My largest LLM build is my own job-search workflow: an LLM judge, benchmarked against a stronger reference model, and fit scoring decide which postings are worth a resume, every resume is written only from a verified career corpus, and I review every output. At UChicago’s Human-Robot Interaction Lab, I built a real-time speech-to-features pipeline with sub-300ms per-turn latency.',
+  ],
+  cardOrder: ['job-hunt-system', 'prefetching', 'here', 'hri-lab', 'family-store', 'oasis', 'river'],
+  otherWork: ['lipton', 'workshops'],
+};
+
 export const views: { default: View } & Partial<Record<Exclude<ViewKey, 'default'>, View>> = {
   default: defaultView,
   openworks: openworksView,
+  marketing: marketingView,
+  pm: pmView,
+  ds: dsView,
+  ai: aiView,
 };
 
 /** The `?for=` keys that have a View built, in a stable order. */
@@ -779,6 +867,58 @@ export const caseStudies: CaseStudy[] = [
       ],
       caption:
         'From a city ordinance to a reviewed school zone. Steps 1–3 are the hackathon workflow; 4–5 are the pipeline that followed.',
+    },
+  },
+  /*
+   * The Job-hunt system (ADR 0003). Shown from the AI View only, kept out of
+   * search (noindex) and of any sitemap, with no link to its code. DRAFT
+   * (decision 15). Numbers: '34,903' and 'under 1%' from the jukebox's AI
+   * Job-Search Workflow line; the judge benchmark (92 postings, 77 of 92,
+   * 49 to 58 of 92, 10 of 92 self-disagreement, 26.3s to 2.6s, a quarter of
+   * the cost) from the Job-hunt repo's docs/improvement-log.md, 2026-09-30;
+   * fit scoring (35 of the first 60 at 2 or below, 10 of 20 picks replaced)
+   * from its 2026-10-05 entry; the corpus fix from its 2026-11-29 entry; the
+   * 16 form fillers from the jukebox. No company names, no application count.
+   */
+  {
+    slug: 'job-hunt-system',
+    cardId: 'job-hunt-system',
+    title: 'AI Job-Search Workflow',
+    kicker: 'Personal project · Python, Claude Code · 2026',
+    badge: 'Human in the loop',
+    summary:
+      'An evaluation and grounded-generation pipeline: an LLM judge, benchmarked before it was trusted, and fit scoring pick the few postings worth a resume; each resume is written only from a verified career corpus; and a person reviews every output.',
+    problem:
+      'Hundreds of new postings appear every day across four kinds of role, and most fit poorly. Reading them all by hand does not scale, and a model left to write resumes freely will invent skills and inflate numbers. The system had to judge fit reliably, write only what is true, and leave every decision that matters to a person.',
+    did: [
+      'Screening: rules cut the clear misses, then an LLM judge sorts each remaining posting by role. Under 1% of 34,903 tracked postings advance.',
+      'Evaluated the judge before trusting it. Run twice, it disagreed with itself on 10 of 92 postings, so it was scored against a stronger reference model instead of its own verdicts. With reasoning effort set low it agreed with the reference on 77 of 92, as well as at default effort, at about a quarter of the cost; smaller, faster models agreed on only 49 to 58.',
+      'Fit scoring: a reader model scores each shortlisted posting 1 to 5 against the resume with a recruiter-style rubric, and the score feeds the daily ranking. Of the first 60 scored, 35 scored 2 or below, and adding fit replaced 10 of the day’s 20 picks.',
+      'Grounded generation: each resume is written in isolated model calls from a verified career corpus, the stream’s master resume and a library of approved lines, and every line must trace back to it. Code builds each page, measures it in Word and makes the final trim to one page.',
+      'When a resume came back thin, the gap was in the corpus, not the prompt. The fix was a structured interview for real evidence, added as approved lines, never letting the model fill the space.',
+      'Human in the loop: I review every resume, and the form fillers for 16 applicant-tracking systems stop at the final Submit, which only a person clicks.',
+    ],
+    results: [
+      { value: '77 of 92', caption: 'judge agreement with a stronger reference model, at about a quarter of the default cost' },
+      { value: '26.3s → 2.6s', caption: 'median judge call after lowering reasoning effort, with no loss of agreement' },
+      { value: '<1%', caption: 'of 34,903 tracked postings advance past rules and fit scoring' },
+      { value: '10 of 20', caption: 'daily picks replaced once fit scores entered the ranking' },
+    ],
+    role: 'Solo project, built with Claude Code: I designed the pipeline, its evaluations and the grounding rules, and I review every output. The code is private.',
+    stack: ['Python', 'Claude Code', 'LLM-as-a-judge', 'Evaluations', 'Prompt engineering', 'Grounded generation', 'Playwright'],
+    links: [],
+    noindex: true,
+    figure: {
+      kind: 'steps',
+      steps: [
+        'New postings from job boards, every day',
+        'Rules cut clear misses; a benchmarked LLM judge sorts the rest',
+        'Fit scored 1–5 against the resume; the day’s ranking',
+        'Resume written only from the verified corpus, every line traced',
+        'A person reviews every resume and clicks every Submit',
+      ],
+      caption:
+        'From a new posting to an application. Steps 2 and 3 are the evaluation, step 4 the grounded generation, step 5 the human in the loop.',
     },
   },
 ];

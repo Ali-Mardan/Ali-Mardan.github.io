@@ -12,9 +12,11 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  /** Keep this page out of search results. */
+  noindex?: boolean;
 }
 
-const { title = person.name, description = person.description } = Astro.props;
+const { title = person.name, description = person.description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -25,6 +27,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="color-scheme" content="light" />
