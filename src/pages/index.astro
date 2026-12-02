@@ -3,21 +3,34 @@ import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import ProjectCardView from '../components/ProjectCard.astro';
 import Scribble from '../components/Scribble.astro';
+import ViewSwitch from '../components/ViewSwitch.astro';
 import {
   cardsFor,
   experience,
-  getView,
   notes,
   organisations,
   person,
   photoStrip,
   sections,
   stats,
+  viewKeys,
+  views,
+  type View,
+  type ViewKey,
 } from '../data/site';
 
-// Default View only. Views (`?for=`) come in a later ticket (ADR 0001).
-const view = getView();
-const { main, other } = cardsFor(view);
+/*
+ * Every built View is prerendered; ViewSwitch shows the one `?for=` names and
+ * hides the rest (ADR 0001). Only the headline, the about paragraph and the
+ * card lists differ between Views, so only those are wrapped in `data-for`.
+ */
+const allViews: { key: ViewKey; view: View }[] = [
+  { key: 'default', view: views.default },
+  ...viewKeys.flatMap((key) => {
+    const view = views[key];
+    return view ? [{ key, view }] : [];
+  }),
+];
 const year = new Date().getFullYear();
 
 /** Split a hero line so its last word can carry a hand-drawn mark. */
@@ -25,14 +38,13 @@ function lastWord(line: string): [string, string] {
   const i = line.lastIndexOf(' ');
   return i < 0 ? ['', line] : [line.slice(0, i + 1), line.slice(i + 1)];
 }
-const [line1Head, line1Word] = lastWord(view.heroLines[0]);
-const [line2Head, line2Word] = lastWord(view.heroLines[1]);
 
 /** Small alternating tilts for the polaroids, in degrees. */
 const tilts = [-3, 2, -1.5, 3, -2.5, 1.5];
 ---
 
 <Base>
+  <ViewSwitch slot="head" />
   <header class="site-header wrap">
     <a class="wordmark" href="/">{person.name}<span class="wordmark__dot" aria-hidden="true">.</span></a>
     <nav class="site-nav" aria-label="Primary">
@@ -48,8 +60,16 @@ const tilts = [-3, 2, -1.5, 3, -2.5, 1.5];
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
       <h1 class="hero__title" id="headline">
-        <span class="hero__line">{line1Head}<span class="mark mark--circle">{line1Word}<Scribble kind="circle" /></span></span>
-        <span class="hero__line">{line2Head}<span class="mark mark--underline">{line2Word}<Scribble kind="underline" /></span></span>
+        {allViews.map(({ key, view }) => {
+          const [line1Head, line1Word] = lastWord(view.heroLines[0]);
+          const [line2Head, line2Word] = lastWord(view.heroLines[1]);
+          return (
+            <span data-for={key}>
+              <span class="hero__line">{line1Head}<span class="mark mark--circle">{line1Word}<Scribble kind="circle" /></span></span>
+              <span class="hero__line">{line2Head}<span class="mark mark--underline">{line2Word}<Scribble kind="underline" /></span></span>
+            </span>
+          );
+        })}
       </h1>
       <div class="hero__side">
         {/* HEADSHOT SLOT (decision 11): set person.headshot in src/data/site.ts. */}
@@ -71,7 +91,10 @@ const tilts = [-3, 2, -1.5, 3, -2.5, 1.5];
           <Scribble kind="arrow-up" />
         </p>
       </div>
-      <p class="hero__intro">Hi, I'm {person.name}. {view.headline}</p>
+      <p class="hero__intro">
+        Hi, I'm {person.name}.{' '}
+        {allViews.map(({ key, view }) => <span data-for={key}>{view.headline}</span>)}
+      </p>
     </section>
 
     <div class="marquee">
@@ -114,9 +137,11 @@ const tilts = [-3, 2, -1.5, 3, -2.5, 1.5];
         <p class="section__blurb">{sections.about.blurb}</p>
       </div>
       <div class="about">
-        <div class="about__text">
-          {view.about.map((p) => <p>{p}</p>)}
-        </div>
+        {allViews.map(({ key, view }) => (
+          <div class="about__text" data-for={key}>
+            {view.about.map((p) => <p>{p}</p>)}
+          </div>
+        ))}
         <dl class="stats">
           {stats.map((s) => (
             <div class:list={['stat', { 'stat--noted': s.value === notes.stat.value }]}>
@@ -197,22 +222,33 @@ const tilts = [-3, 2, -1.5, 3, -2.5, 1.5];
         <h2 id="work-heading">{sections.work.title}</h2>
         <p class="section__blurb">{sections.work.blurb}</p>
       </div>
-      <ul class="cards">
-        {main.map((card) => (
-          <li><ProjectCardView card={card} note={card.id === notes.card.id ? notes.card.text : undefined} /></li>
-        ))}
-      </ul>
+      {allViews.map(({ key, view }) => (
+        <ul class="cards" data-for={key}>
+          {cardsFor(view).main.map((card) => (
+            <li>
+              <ProjectCardView
+                card={card}
+                idPrefix={`card-${key}`}
+                note={card.id === notes.card.id ? notes.card.text : undefined}
+              />
+            </li>
+          ))}
+        </ul>
+      ))}
     </section>
 
-    {other.length > 0 && (
-      <section class="section wrap" aria-labelledby="other-heading">
-        <p class="pill-label">Other work</p>
-        <h2 class="section__title-solo" id="other-heading">Other work</h2>
-        <ul class="cards cards--compact">
-          {other.map((card) => <li><ProjectCardView card={card} /></li>)}
-        </ul>
-      </section>
-    )}
+    {allViews.map(({ key, view }) => {
+      const other = cardsFor(view).other;
+      return other.length > 0 && (
+        <section class="section wrap" aria-labelledby={`other-heading-${key}`} data-for={key}>
+          <p class="pill-label">Other work</p>
+          <h2 class="section__title-solo" id={`other-heading-${key}`}>Other work</h2>
+          <ul class="cards cards--compact">
+            {other.map((card) => <li><ProjectCardView card={card} idPrefix={`other-${key}`} /></li>)}
+          </ul>
+        </section>
+      );
+    })}
   </main>
 
   <footer class="site-footer" id="contact" aria-labelledby="contact-heading">

@@ -6,10 +6,12 @@ interface Props {
   card: ProjectCard;
   /** Optional handwritten note under a circled metric. Decorative. */
   note?: string;
+  /** Prefix for the heading id, so one card can appear in several Views' lists. */
+  idPrefix?: string;
 }
 
-const { card, note } = Astro.props;
-const headingId = `card-${card.id}`;
+const { card, note, idPrefix = 'card' } = Astro.props;
+const headingId = `${idPrefix}-${card.id}`;
 ---
 
 <article class:list={['card', { 'card--placeholder': card.placeholder }]} aria-labelledby={headingId}>

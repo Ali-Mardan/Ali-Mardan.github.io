@@ -1,0 +1,31 @@
+---
+/**
+ * Picks the View (ADR 0001) before the page paints. The site is static, so
+ * every View's headline, about paragraph and card list is prerendered, each
+ * wrapped in an element with `data-for="<key>"`. This script reads `?for=`,
+ * keeps it only if it is a built View's exact key (as `resolveViewKey` does)
+ * and sets `<html data-view>`; the CSS below hides every other View's parts.
+ * Without JavaScript, or with an unknown key, the Default View shows.
+ *
+ * It also remembers the View for the visit (sessionStorage), so a Case Study's
+ * links back home return to the same View. Nothing on the page shows it.
+ */
+import { viewKeys } from '../data/site';
+
+const keys: string[] = [...viewKeys];
+const css = [
+  `html[data-view]:not([data-view="default"]) [data-for="default"]{display:none!important}`,
+  ...keys.map((k) => `html:not([data-view="${k}"]) [data-for="${k}"]{display:none!important}`),
+].join('\n');
+---
+
+<style is:inline set:html={css}></style>
+<script is:inline define:vars={{ keys }}>
+  var key = new URLSearchParams(location.search).get('for');
+  if (!key || keys.indexOf(key) < 0) key = 'default';
+  document.documentElement.setAttribute('data-view', key);
+  try {
+    if (key === 'default') sessionStorage.removeItem('view');
+    else sessionStorage.setItem('view', key);
+  } catch (e) {}
+</script>
