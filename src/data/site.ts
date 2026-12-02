@@ -4,15 +4,19 @@
  * DRAFT (decision 15): every string in this file is a draft until Ali has
  * edited and Approved it.
  *
- * Views (ADR 0001) are not built yet. When they are, each Stream gets an
- * entry in `views` under its `?for=` key (marketing, pm, ds, ai) with its own
- * headline, about paragraph and card order; Project Cards that fit that
- * Stream poorly go in `otherWork`. An unknown or missing key falls back to
- * the Default View. The `?for=` names must never change once links are sent.
+ * Views (ADR 0001): each View has an entry in `views` under its `?for=` key
+ * with its own headline, about paragraph and card order; Project Cards that
+ * fit that View poorly go in `otherWork`. Only `openworks` (ADR 0005) is built
+ * so far; the four Stream Views (marketing, pm, ds, ai) come in ticket 06 and
+ * only need an entry in `views`. An unknown or missing key falls back to the
+ * Default View. The `?for=` names must never change once links are sent.
  */
 
-/** `default` plus the `?for=` values from ADR 0001. Never rename these. */
-export type ViewKey = 'default' | 'marketing' | 'pm' | 'ds' | 'ai';
+/**
+ * `default` plus the `?for=` values from ADR 0001 and ADR 0005 (`openworks`).
+ * Never rename these: links with them have been sent in applications.
+ */
+export type ViewKey = 'default' | 'marketing' | 'pm' | 'ds' | 'ai' | 'openworks';
 
 export interface ProjectCard {
   /** Stable id used by `cardOrder` / `otherWork`. */
@@ -42,6 +46,51 @@ export interface View {
   cardOrder: string[];
   /** Project Card ids ranked into the Other Work row. Nothing is hidden. */
   otherWork: string[];
+}
+
+/** One image file in public/, with its own pixel size. */
+export interface SiteImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * The one figure on a Case Study: a before-and-after pair, a single image, or
+ * a short Process Diagram drawn as numbered steps (no image file needed).
+ */
+export type CaseStudyFigure =
+  | { kind: 'before-after'; before: SiteImage; after: SiteImage; caption: string }
+  | { kind: 'image'; image: SiteImage; caption: string }
+  | { kind: 'steps'; steps: string[]; caption: string };
+
+/**
+ * A one-screen Case Study page at `/work/<slug>/` (decision 7): problem, what
+ * was done, result, Ali's role, stack and links. Its Project Card's `href`
+ * points here.
+ */
+export interface CaseStudy {
+  /** The URL segment: the page lives at `/work/<slug>/`. Never rename once linked. */
+  slug: string;
+  /** The id of the Project Card that links to this page. */
+  cardId: string;
+  title: string;
+  /** Small mono line above the title, e.g. 'WildHacks, Apr 2026'. */
+  kicker: string;
+  /** Shown as a badge beside the kicker, e.g. 'Hackathon prototype'. */
+  badge?: string;
+  /** One sentence under the title; also the page's meta description. */
+  summary: string;
+  problem: string;
+  /** What was done, one step per item. */
+  did: string[];
+  /** The result as big numbers with captions. */
+  results: Stat[];
+  role: string;
+  stack: string[];
+  links: ContactLink[];
+  figure?: CaseStudyFigure;
 }
 
 export interface ContactLink {
@@ -204,7 +253,7 @@ export const sections: Record<'about' | 'photos' | 'experience' | 'work', Sectio
   work: {
     label: 'Work',
     title: 'Selected projects.',
-    blurb: 'Each card will open a one-screen case study. The case studies are on the way.',
+    blurb: 'Cards with an arrow open a one-screen case study. More case studies are on the way.',
   },
 };
 
@@ -313,6 +362,50 @@ export const projects: ProjectCard[] = [
     },
     placeholder: true,
   },
+  {
+    id: 'family-store',
+    title: 'Product photos for a small online shop',
+    oneLine:
+      'Gave 11,236 product photos for a small online shop in Pakistan clean backgrounds and the shop’s logo in about two days, with OpenAI Codex agents and local segmentation models.',
+    metric: '11,236',
+    tags: ['AI agents', 'Image segmentation', 'Small business'],
+    image: {
+      src: '/projects/family-store-card.jpg',
+      alt: 'Before and after: an oil bottle and its box photographed on a brown sofa, then the same product cut out onto a white background with the shop’s logo in the corner.',
+    },
+    href: '/work/family-store/',
+  },
+  {
+    id: 'oasis',
+    title: 'Oasis',
+    oneLine:
+      'Hackathon prototype: an XGBoost model on Chicago open data scores the closure risk of immigrant-owned businesses, and a voice consultant explains it in the owner’s language and matches grants.',
+    metric: 'AUC 0.92',
+    tags: ['XGBoost', 'Voice AI', 'Hackathon prototype'],
+    href: '/work/oasis/',
+  },
+  /*
+   * DRAFT STAND-INS (ticket 10). The OpenWorks View lists these two after the
+   * Case Studies (ADR 0005), but no card text for them exists yet in this
+   * file. Their wording must come from the masters or the jukebox, approved by
+   * Ali, before they can ship.
+   */
+  {
+    id: 'hri-lab',
+    title: 'HRI Lab data extraction',
+    oneLine: 'Draft: the line for this card is still to be written from the masters.',
+    metric: 'Draft',
+    tags: ['Data extraction'],
+    placeholder: true,
+  },
+  {
+    id: 'workshops',
+    title: 'Workshop experience',
+    oneLine: 'Draft: the line for this card is still to be written from the masters.',
+    metric: 'Draft',
+    tags: ['Workshops'],
+    placeholder: true,
+  },
 ];
 
 const defaultView: View = {
@@ -322,20 +415,48 @@ const defaultView: View = {
   about: [
     "I'm completing an MS in Applied Data Science at the University of Chicago (expected December 2026) and work as a Data Science / AI Engineering Intern at HERE Technologies, where I won the Chicago hackathon, first of 13 teams, with an agentic AI workflow that turns city ordinance PDFs into structured school-zone rules. Before that I spent three years as an Assistant Brand Manager at Lipton Teas & Infusions (Unilever Tea), where A/B pricing experiments informed 15% revenue growth across the portfolio and a Difference-in-Differences model measured what a consumer campaign actually added. In summer 2026 I worked on Topo Chico and Gold Peak in brand management at The Coca-Cola Company.",
   ],
-  cardOrder: ['prefetching', 'here', 'lipton', 'river'],
-  otherWork: [],
+  cardOrder: ['prefetching', 'here', 'lipton', 'river', 'family-store', 'oasis'],
+  otherWork: ['hri-lab', 'workshops'],
+};
+
+/**
+ * The OpenWorks View (ADR 0005), the link in the OpenAI OpenWorks partner
+ * application. It leads with AI help for small-business owners. DRAFT.
+ */
+const openworksView: View = {
+  heroLines: ['Putting AI', 'to Work'],
+  headline:
+    'I help small-business owners put AI to work, from a shop’s product photos to an early warning for businesses at risk of closing.',
+  about: [
+    'I’m completing an MS in Applied Data Science at the University of Chicago (expected December 2026) and work as a Data Science / AI Engineering Intern at HERE Technologies. The work I care most about puts AI in the hands of small-business owners. For a small online shop in Pakistan, I used OpenAI Codex agents and local segmentation models to give 11,236 product photos clean backgrounds and the shop’s logo in about two days, a job estimated at nine weeks by hand; the photos are now live on the store. At WildHacks in April 2026, my team built Oasis, a prototype that predicts the closure risk of immigrant-owned businesses from Chicago open data and has a voice consultant explain the risk to the owner in their own language and match them to grants. Before data science, I spent three years as an Assistant Brand Manager at Lipton Teas & Infusions (Unilever Tea).',
+  ],
+  cardOrder: ['family-store', 'oasis', 'hri-lab', 'workshops'],
+  otherWork: ['prefetching', 'here', 'lipton', 'river'],
 };
 
 export const views: { default: View } & Partial<Record<Exclude<ViewKey, 'default'>, View>> = {
   default: defaultView,
+  openworks: openworksView,
 };
+
+/** The `?for=` keys that have a View built, in a stable order. */
+export const viewKeys = Object.keys(views).filter((k) => k !== 'default') as Exclude<
+  ViewKey,
+  'default'
+>[];
+
+/**
+ * The View key for a raw `?for=` value. Only a built View's exact key counts
+ * (case-sensitive, own keys only); anything else is the Default View.
+ */
+export function resolveViewKey(raw?: string | null): ViewKey {
+  return raw && (viewKeys as string[]).includes(raw) ? (raw as ViewKey) : 'default';
+}
 
 /** The View for a `?for=` value; anything unknown gets the Default View. */
 export function getView(key?: string | null): View {
-  if (key && key !== 'default' && Object.hasOwn(views, key)) {
-    return views[key as Exclude<ViewKey, 'default'>] ?? views.default;
-  }
-  return views.default;
+  const resolved = resolveViewKey(key);
+  return resolved === 'default' ? views.default : (views[resolved] ?? views.default);
 }
 
 function byId(id: string): ProjectCard {
