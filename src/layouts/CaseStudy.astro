@@ -1,0 +1,156 @@
+---
+/**
+ * The one-screen Case Study page (decision 7): problem, what was done, result,
+ * role, stack and links, with one figure. Every Case Study uses this layout;
+ * its text lives in `caseStudies` in src/data/site.ts.
+ */
+import Base from './Base.astro';
+import Contact from '../components/Contact.astro';
+import { person, viewKeys, type CaseStudy } from '../data/site';
+
+interface Props {
+  study: CaseStudy;
+}
+
+const { study } = Astro.props;
+const keys: string[] = [...viewKeys];
+const year = new Date().getFullYear();
+---
+
+<Base title={`${study.title} · ${person.name}`} description={study.summary}>
+  <header class="site-header site-header--cs wrap">
+    <a class="wordmark" href="/" data-home>{person.name}<span class="wordmark__dot" aria-hidden="true">.</span></a>
+    <a class="pill-outline" href="/#work" data-home>
+      <span aria-hidden="true">←&nbsp;</span>All work
+    </a>
+  </header>
+
+  <main id="main" class="cs wrap">
+    <div class="cs__head">
+      <p class="cs__kicker">
+        <span class="pill-label cs__badge">{study.badge ?? 'Case study'}</span>
+        <span class="cs__kicker-text">{study.kicker}</span>
+      </p>
+      <h1 class="cs__title">{study.title}</h1>
+      <p class="cs__summary">{study.summary}</p>
+    </div>
+
+    <div class="cs__grid">
+      <div class="cs__text">
+        <section class="cs__block" aria-labelledby="cs-problem">
+          <h2 class="cs__h" id="cs-problem">Problem</h2>
+          <p>{study.problem}</p>
+        </section>
+
+        <section class="cs__block" aria-labelledby="cs-did">
+          <h2 class="cs__h" id="cs-did">{study.didHeading ?? 'What I did'}</h2>
+          <ol class="cs__steps">
+            {study.did.map((step) => <li>{step}</li>)}
+          </ol>
+        </section>
+
+        <dl class="cs__meta">
+          <div>
+            <dt class="cs__h">Role</dt>
+            <dd>{study.role}</dd>
+          </div>
+          <div>
+            <dt class="cs__h">Stack</dt>
+            <dd>
+              <ul class="card__tags cs__tags">
+                {study.stack.map((s) => <li>{s}</li>)}
+              </ul>
+            </dd>
+          </div>
+          {study.links.length > 0 && (
+            <div>
+              <dt class="cs__h">Links</dt>
+              <dd>
+                <ul class="cs__links">
+                  {study.links.map((l) => (
+                    <li><a href={l.href} rel="noopener" target="_blank">{l.label}</a></li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
+
+      <div class="cs__side">
+        {study.figure?.kind === 'before-after' && (
+          <figure class="cs__figure">
+            <div class="cs__pair">
+              <div class="cs__shot">
+                <img src={study.figure.before.src} alt={study.figure.before.alt} width={study.figure.before.width} height={study.figure.before.height} decoding="async" />
+                <span class="cs__shot-label">Before</span>
+              </div>
+              <div class="cs__shot">
+                <img src={study.figure.after.src} alt={study.figure.after.alt} width={study.figure.after.width} height={study.figure.after.height} decoding="async" />
+                <span class="cs__shot-label">After</span>
+              </div>
+            </div>
+            <figcaption>{study.figure.caption}</figcaption>
+          </figure>
+        )}
+        {study.figure?.kind === 'image' && (
+          <figure class="cs__figure">
+            <div class="cs__shot">
+              <img src={study.figure.image.src} alt={study.figure.image.alt} width={study.figure.image.width} height={study.figure.image.height} decoding="async" />
+            </div>
+            <figcaption>{study.figure.caption}</figcaption>
+          </figure>
+        )}
+        {study.figure?.kind === 'steps' && (
+          <figure class="cs__figure">
+            <ol class="cs__flow">
+              {study.figure.steps.map((step, i) => (
+                <li><span class="cs__flow-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{step}</li>
+              ))}
+            </ol>
+            <figcaption>{study.figure.caption}</figcaption>
+          </figure>
+        )}
+
+        <section aria-labelledby="cs-result">
+          <h2 class="cs__h" id="cs-result">Result</h2>
+          <dl class="cs__results">
+            {study.results.map((r) => (
+              <div class="cs__result">
+                <dt class="cs__result-value">{r.value}</dt>
+                <dd class="cs__result-caption">{r.caption}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="contact" aria-labelledby="contact-heading">
+    <div class="wrap">
+      <div class="footer__top">
+        <h2 class="footer__title" id="contact-heading">Let's connect</h2>
+        <Contact />
+      </div>
+      <div class="footer__bottom">
+        <p>{person.name} · {person.location}</p>
+        <p>© {year} {person.name}</p>
+      </div>
+    </div>
+  </footer>
+
+  {/* Links home return to the View the visitor came from (set by ViewSwitch). */}
+  <script is:inline define:vars={{ keys }}>
+    try {
+      var view = sessionStorage.getItem('view');
+      if (view && keys.indexOf(view) >= 0) {
+        document.querySelectorAll('a[data-home]').forEach(function (a) {
+          var url = new URL(a.getAttribute('href'), location.href);
+          url.searchParams.set('for', view);
+          a.setAttribute('href', url.pathname + url.search + url.hash);
+        });
+      }
+    } catch (e) {}
+  </script>
+</Base>

@@ -1,0 +1,16 @@
+---
+import CaseStudyLayout from '../../layouts/CaseStudy.astro';
+import { caseStudies, type CaseStudy } from '../../data/site';
+
+export function getStaticPaths() {
+  return caseStudies.map((study) => ({ params: { slug: study.slug }, props: { study } }));
+}
+
+interface Props {
+  study: CaseStudy;
+}
+
+const { study } = Astro.props;
+---
+
+<CaseStudyLayout study={study} />

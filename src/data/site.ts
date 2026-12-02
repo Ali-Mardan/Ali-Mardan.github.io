@@ -83,6 +83,8 @@ export interface CaseStudy {
   /** One sentence under the title; also the page's meta description. */
   summary: string;
   problem: string;
+  /** Heading over `did`; 'What I did' unless the work was a team's. */
+  didHeading?: string;
   /** What was done, one step per item. */
   did: string[];
   /** The result as big numbers with captions. */
@@ -468,4 +470,103 @@ function byId(id: string): ProjectCard {
 /** The View's Project Cards, split into the main list and Other Work. */
 export function cardsFor(view: View): { main: ProjectCard[]; other: ProjectCard[] } {
   return { main: view.cardOrder.map(byId), other: view.otherWork.map(byId) };
+}
+
+/*
+ * Case Studies (decision 7). DRAFT (decision 15): Ali edits and Approves each
+ * page. Facts come only from the project folders named in ticket 10:
+ * family store from the Codex run's reports (outputs/AARmarket_final_summary.json,
+ * AARmarket_processing_report.txt, AARmarket_unresolved_files.csv, PROCESSING_STATUS.txt);
+ * Oasis from Wildhacks_Oasis (walkthrough.md, Oasis/README.md and its backend code).
+ * The shop is 'a small online shop in Pakistan', never Ali's own business.
+ */
+export const caseStudies: CaseStudy[] = [
+  {
+    slug: 'family-store',
+    cardId: 'family-store',
+    title: 'Product photos for a small online shop',
+    kicker: 'AI agents · Oct 2026',
+    summary:
+      'Clean backgrounds and the shop’s logo on 11,236 product photos for a small online shop in Pakistan, in about two days instead of an estimated nine weeks by hand.',
+    problem:
+      'A small online shop in Pakistan had 11,245 product photos taken on sofas, tables and shop floors, and wanted each one on a clean background with the shop’s logo. By hand, at about 2 minutes a photo, that is an estimated 9 weeks of work.',
+    did: [
+      'Tried generative image editing first and rejected it: in both test edits it changed what the product or its packaging looked like.',
+      'Switched to local segmentation models (U2Net and BiRefNet) that cut each product out without redrawing it, then placed it on white with the shop’s own logo.',
+      'Ran the whole job with OpenAI Codex agents in 225 batches, with a review pass over every photo and repairs for weak cutouts.',
+      'Checked every finished JPEG: it opens cleanly and carries the exact supplied logo.',
+      'Flagged 9 photos as failures rather than faking them: products hidden behind plates and flowers, edges lost in black, and one photo that was entirely black.',
+    ],
+    results: [
+      { value: '11,236', caption: 'photos finished and checked' },
+      { value: '9', caption: 'flagged as failures, not faked' },
+      {
+        value: '~2 days',
+        caption: 'Oct 24–25, 2026, against an estimated 9 weeks by hand (2 minutes a photo)',
+      },
+      { value: 'Live', caption: 'the new photos are on the store' },
+    ],
+    role: 'Solo project: I chose the approach, set the quality bar and directed the Codex agents that ran it.',
+    stack: ['OpenAI Codex', 'U2Net', 'BiRefNet', 'ONNX Runtime', 'Python'],
+    links: [],
+    figure: {
+      kind: 'before-after',
+      before: {
+        src: '/projects/family-store-before.jpg',
+        alt: 'Before: an oil bottle and its box photographed on a brown sofa.',
+        width: 900,
+        height: 900,
+      },
+      after: {
+        src: '/projects/family-store-after.jpg',
+        alt: 'After: the same oil bottle and box, unchanged, cut out onto a white background with the shop’s logo in the corner.',
+        width: 900,
+        height: 900,
+      },
+      caption: 'One of the 11,236: the original photo, and the finished one with a white background and the shop’s logo.',
+    },
+  },
+  {
+    slug: 'oasis',
+    cardId: 'oasis',
+    title: 'Oasis',
+    kicker: 'WildHacks · Apr 2026',
+    badge: 'Hackathon prototype',
+    summary:
+      'A hackathon prototype that predicts which immigrant-owned businesses in Chicago are at risk of closing, then has a voice consultant explain why in the owner’s language and match them to grants.',
+    problem:
+      'Immigrant-owned small businesses line Chicago commercial corridors such as Devon Avenue, Chinatown, Little Village and Argyle Street. Oasis asks whether open data can spot the ones at risk of closing, early enough to help, and then talk to the owner in their own language.',
+    didHeading: 'What the team built',
+    did: [
+      'Joined Chicago open data on 951 businesses (licenses, food inspections, crime reports) with Census income and rent figures and Google ratings.',
+      'Trained an XGBoost classifier to predict whether a business closes within 12 months, tuned with a randomized search and 5-fold cross-validation; SHAP names each business’s top three risk drivers.',
+      'Built a voice consultant: OpenAI Whisper listens to the owner, Gemini turns the model’s output into a plain-language diagnosis and matches grant and loan programs for that corridor, and ElevenLabs speaks the answer in English, Hindi, Tamil, Mandarin or Spanish.',
+      'Put it on a map of six corridors: click a business to see its risk score and talk to the consultant.',
+    ],
+    results: [
+      { value: 'AUC 0.92', caption: 'on the team’s evaluation; 0.86 in 5-fold cross-validation' },
+      { value: '951', caption: 'Chicago businesses in the training data' },
+      { value: '5', caption: 'languages the consultant speaks' },
+      { value: '30', caption: 'grant and loan programs matched across 6 corridors' },
+    ],
+    role: 'Draft: team project at WildHacks; Ali’s own part is still to be confirmed.',
+    stack: ['XGBoost', 'SHAP', 'OpenAI Whisper', 'Gemini', 'ElevenLabs', 'FastAPI', 'React', 'Mapbox'],
+    links: [],
+    figure: {
+      kind: 'steps',
+      steps: [
+        'Chicago open data and Census figures',
+        'XGBoost closure risk, 0–100',
+        'SHAP: the top 3 risk drivers',
+        'Gemini: diagnosis and grant match',
+        'A voice reply in the owner’s language',
+      ],
+      caption: 'How Oasis turns open data into advice for one business.',
+    },
+  },
+];
+
+/** The Case Study at `/work/<slug>/`, or undefined. */
+export function caseStudyFor(slug: string): CaseStudy | undefined {
+  return caseStudies.find((c) => c.slug === slug);
 }
