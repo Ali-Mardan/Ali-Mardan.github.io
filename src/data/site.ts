@@ -475,8 +475,8 @@ export function cardsFor(view: View): { main: ProjectCard[]; other: ProjectCard[
 /*
  * Case Studies (decision 7). DRAFT (decision 15): Ali edits and Approves each
  * page. Facts come only from the project folders named in ticket 10:
- * family store from the Codex run's reports (outputs/AARmarket_final_summary.json,
- * AARmarket_processing_report.txt, AARmarket_unresolved_files.csv, PROCESSING_STATUS.txt);
+ * family store from the Codex run's own output reports (final summary,
+ * processing report, unresolved-files list and the first-attempt status);
  * Oasis from Wildhacks_Oasis (walkthrough.md, Oasis/README.md and its backend code).
  * The shop is 'a small online shop in Pakistan', never Ali's own business.
  */
