@@ -368,6 +368,10 @@ a {
   position: absolute;
 }
 
+.mark--circle {
+  margin-left: 0.1em;
+}
+
 .mark--circle .scribble {
   inset: -0.08em -0.2em -0.1em -0.22em;
   width: calc(100% + 0.42em);
@@ -605,6 +609,10 @@ a {
   color: var(--muted);
   font-size: 1rem;
   line-height: 1.5;
+}
+
+.section__title-solo {
+  margin-bottom: clamp(2rem, 1.5rem + 1.5vw, 3rem);
 }
 
 @media (max-width: 47.99rem) {
@@ -1218,7 +1226,7 @@ a.pill-btn:hover .pill-btn__icon {
 
 .cs__head {
   max-width: 52rem;
-  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+  margin-bottom: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
 }
 
 .cs__kicker {
@@ -1242,7 +1250,7 @@ a.pill-btn:hover .pill-btn__icon {
 }
 
 .cs__title {
-  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
   line-height: 1.02;
   letter-spacing: -0.04em;
   text-wrap: balance;
@@ -1265,7 +1273,7 @@ a.pill-btn:hover .pill-btn__icon {
 
 .cs__text {
   display: grid;
-  gap: 1.75rem;
+  gap: 1.5rem;
   font-size: 0.9875rem;
   line-height: 1.6;
 }
