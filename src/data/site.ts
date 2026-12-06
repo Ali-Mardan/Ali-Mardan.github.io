@@ -173,11 +173,11 @@ export const person = {
   /** Short description for search results and link previews. DRAFT. */
   description:
     'Ali Mardan: data science, AI engineering and brand growth. MS in Applied Data Science, University of Chicago.',
-  /**
-   * Headshot slot (decision 11). Ali supplies the photo in a later ticket;
-   * put it in /public and set { src: '/headshot.jpg', alt: '...' } here.
-   */
-  headshot: null as { src: string; alt: string } | null,
+  /** Headshot (decision 11), supplied by Ali on 2026-12-05. */
+  headshot: {
+    src: '/headshot.jpg',
+    alt: 'Ali Mardan, smiling, in a light blue suit and blue tie against a white background.',
+  } as { src: string; alt: string } | null,
 };
 
 /**
