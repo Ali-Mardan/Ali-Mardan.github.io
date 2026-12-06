@@ -5,7 +5,6 @@
 /**
  * GoatCounter site code: the `xxx` in `https://xxx.goatcounter.com`.
  *
- * TODO(Ali): create the GoatCounter account, then put the code here.
- * While this is an empty string, no analytics script is emitted at all.
+ * Set 2026-12-05 (Ali's account). An empty string emits no analytics script.
  */
-export const GOATCOUNTER_CODE: string = '';
+export const GOATCOUNTER_CODE: string = 'alimardan';
